@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="康复精听">
+<meta name="theme-color" content="#2563eb">
+<title>运动康复英语精听</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --card-active: #eef4ff;
+    --ink: #182030;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --accent: #2563eb;
+    --accent-soft: #dbeafe;
+    --ok: #16a34a;
+    --warn: #d97706;
+    --term-bg: #fef3c7;
+    --term-ink: #92400e;
+    --shadow: 0 2px 10px rgba(15, 23, 42, .05);
+    --dock-h: 162px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0c111a;
+      --card: #141c28;
+      --card-active: #1a2740;
+      --ink: #edf2f8;
+      --muted: #94a3b8;
+      --line: #243043;
+      --accent: #60a5fa;
+      --accent-soft: #1e3a5f;
+      --ok: #4ade80;
+      --warn: #fbbf24;
+      --term-bg: #3b2f12;
+      --term-ink: #fde68a;
+      --shadow: 0 2px 12px rgba(0, 0, 0, .35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+  body { padding-bottom: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px) + 28px); }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: color-mix(in srgb, var(--card) 92%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 14px;
+  }
+  .top-row { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+  .title-box { min-width: 0; flex: 1; }
+  .title { font-size: 16px; font-weight: 700; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top-btns { display: flex; gap: 6px; flex-shrink: 0; }
+  .pill-btn {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+  }
+  .pill-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .pill-btn:active { transform: scale(.97); }
+
+  .wrap { max-width: 760px; margin: 0 auto; padding: 12px 14px 0; }
+
+  .video-drawer {
+    display: none; margin-bottom: 12px; background: #000; border-radius: 14px;
+    overflow: hidden; border: 1px solid var(--line);
+  }
+  .video-drawer.open { display: block; }
+  .video-drawer video { width: 100%; max-height: 44vh; display: block; background: #000; }
+  .video-tip { font-size: 11px; color: #cbd5e1; background: #0f172a; padding: 6px 10px; text-align: center; }
+
+  .strip {
+    display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 9px 10px; margin-bottom: 12px; box-shadow: var(--shadow);
+  }
+  .seg { display: inline-flex; background: var(--bg); border-radius: 10px; padding: 2px; border: 1px solid var(--line); }
+  .seg button {
+    border: 0; background: transparent; color: var(--muted);
+    padding: 5px 9px; font-size: 12px; font-weight: 600; border-radius: 8px; cursor: pointer;
+  }
+  .seg button.active { background: var(--card); color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .spacer { flex: 1; }
+  .mini-select {
+    background: var(--bg); color: var(--ink); border: 1px solid var(--line);
+    border-radius: 9px; padding: 5px 8px; font-size: 12px; font-weight: 600;
+  }
+
+  .sent-list { display: flex; flex-direction: column; gap: 10px; }
+  .sent {
+    background: var(--card); border: 1.5px solid var(--line); border-radius: 16px;
+    padding: 13px 14px; box-shadow: var(--shadow); transition: border-color .15s, background .15s;
+    cursor: pointer;
+  }
+  .sent.active { background: var(--card-active); border-color: var(--accent); }
+  .sent-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; color: var(--muted); }
+  .idx {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 24px; height: 22px; padding: 0 6px; border-radius: 999px;
+    background: var(--bg); color: var(--muted); font-weight: 700; font-size: 11px;
+  }
+  .sent.active .idx { background: var(--accent); color: #fff; }
+  .badge {
+    font-size: 11px; padding: 2px 7px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 600;
+  }
+  .sent-actions { margin-left: auto; display: flex; gap: 4px; align-items: center; }
+  .icon-btn {
+    border: 1px solid transparent; background: transparent; color: var(--muted);
+    border-radius: 8px; padding: 3px 7px; font-size: 12px; cursor: pointer;
+  }
+  .icon-btn:hover { background: var(--bg); }
+  .icon-btn.starred { color: #f59e0b; font-weight: 700; }
+
+  .en-line { font-size: 17px; line-height: 1.62; font-weight: 500; word-break: break-word; }
+  .en-line.blurred {
+    filter: blur(7px); user-select: none; opacity: .45; transition: filter .15s;
+  }
+  .blind-mask {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 12px; border-radius: 10px; background: var(--bg);
+    color: var(--muted); font-size: 13px; border: 1px dashed var(--line);
+  }
+  .blind-mask button {
+    border: 1px solid var(--line); background: var(--card); color: var(--accent);
+    border-radius: 8px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .zh-line { margin-top: 7px; font-size: 14px; line-height: 1.55; color: var(--muted); }
+  .note-line {
+    margin-top: 6px; font-size: 12.5px; line-height: 1.5; color: var(--term-ink);
+    background: var(--term-bg); padding: 6px 9px; border-radius: 8px;
+  }
+  .word {
+    display: inline; border-radius: 4px; padding: 0 1px; cursor: pointer;
+  }
+  .word:hover { background: var(--accent-soft); }
+  .word.term {
+    background: var(--term-bg); color: var(--term-ink); padding: 1px 4px;
+    border-radius: 5px; font-weight: 600;
+  }
+
+  .sent-tools {
+    display: none; margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--line);
+    flex-wrap: wrap; gap: 6px; align-items: center;
+  }
+  .sent.active .sent-tools { display: flex; }
+  .tiny-btn {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 8px; padding: 4px 8px; font-size: 11.5px; cursor: pointer;
+  }
+  .tiny-btn.accent { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+
+  .dict-box { display: none; margin-top: 9px; }
+  .dict-box.open { display: block; }
+  .dict-box textarea {
+    width: 100%; min-height: 58px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--ink); padding: 8px 10px; font-size: 14px;
+    font-family: inherit; resize: vertical;
+  }
+  .dict-result { margin-top: 6px; font-size: 13.5px; line-height: 1.6; }
+  .dict-ok { color: var(--ok); font-weight: 600; }
+  .dict-miss { color: #ef4444; text-decoration: underline wavy; font-weight: 600; }
+
+  .knowledge {
+    margin-top: 16px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 16px; padding: 14px; box-shadow: var(--shadow);
+  }
+  .knowledge summary { font-weight: 700; font-size: 15px; cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; }
+  .knowledge ul { margin: 10px 0 12px; padding-left: 18px; line-height: 1.65; font-size: 14px; }
+  .gloss-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin-top: 8px; }
+  .gloss-item { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+  .gloss-en { font-weight: 700; color: var(--accent); }
+  .gloss-zh { color: var(--ink); margin-top: 2px; }
+  .gloss-note { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+  .dock {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    background: color-mix(in srgb, var(--card) 96%, transparent);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line);
+    padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -4px 18px rgba(0, 0, 0, .07);
+  }
+  .dock-inner { max-width: 760px; margin: 0 auto; }
+  .prog-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .prog-bar { flex: 1; height: 5px; border-radius: 999px; background: var(--line); overflow: hidden; cursor: pointer; }
+  .prog-fill { height: 100%; width: 0%; background: var(--accent); transition: width .06s linear; }
+  .ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+  .speed-row { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .speed-row::-webkit-scrollbar { display: none; }
+  .spd {
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+    border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 600;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .spd.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .nav-row { display: grid; grid-template-columns: 1fr 1.15fr 1.35fr 1fr; gap: 8px; }
+  .nav-btn {
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+    border-radius: 13px; height: 46px; font-size: 14px; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;
+  }
+  .nav-btn.play { background: var(--accent); color: #fff; border-color: var(--accent); font-size: 15px; }
+  .nav-btn:active { transform: scale(.97); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(var(--dock-h) + 22px); transform: translateX(-50%);
+    background: #111827; color: #fff; padding: 8px 14px; border-radius: 999px;
+    font-size: 13px; z-index: 60; opacity: 0; pointer-events: none; transition: opacity .18s;
+    max-width: 90vw; text-align: center;
+  }
+  .toast.show { opacity: .95; }
+
+  .popup-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 70;
+    display: none; align-items: flex-end; justify-content: center; padding: 14px;
+  }
+  .popup-backdrop.open { display: flex; }
+  .popup {
+    width: 100%; max-width: 520px; background: var(--card); border-radius: 18px;
+    padding: 16px; border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.22);
+  }
+  .popup h3 { margin: 0 0 6px; font-size: 18px; }
+  .popup .p-body { font-size: 14px; line-height: 1.6; color: var(--ink); margin-bottom: 12px; }
+  .popup .p-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .popup a, .popup button {
+    padding: 7px 12px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    border: 1px solid var(--line); background: var(--bg); color: var(--ink); text-decoration: none; cursor: pointer;
+  }
+  .popup button.close-btn { margin-left: auto; background: var(--accent); color: #fff; border-color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="top-row">
+    <a class="pill-btn" id="homeLink" href="../../" style="display:none;text-decoration:none">← 目录</a>
+    <div class="title-box">
+      <div class="title" id="lessonTitle">加载中...</div>
+      <div class="sub" id="lessonSub"></div>
+    </div>
+    <div class="top-btns">
+      <button class="pill-btn" id="videoToggleBtn" style="display:none">看动作视频</button>
+      <button class="pill-btn" id="starFilterBtn">☆ 收藏(0)</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="video-drawer" id="videoDrawer">
+    <video id="videoEl" playsinline webkit-playsinline controls preload="metadata"></video>
+    <div class="video-tip">默认关闭画面以盲听；需要看动作示范时可随时展开/收起</div>
+  </div>
+
+  <div class="strip">
+    <div class="seg" id="subModeSeg" title="字幕显示模式">
+      <button data-sub="blind" class="active">🙈 盲听</button>
+      <button data-sub="en">EN 英文</button>
+      <button data-sub="bi">双语</button>
+    </div>
+    <div class="seg" id="playModeSeg" title="播完本句后的行为">
+      <button data-mode="pause" class="active">单句停</button>
+      <button data-mode="loop">单句循环</button>
+      <button data-mode="flow">全文连播</button>
+    </div>
+    <select class="mini-select" id="loopCountSel" title="每句循环次数">
+      <option value="0">无限循环 ∞</option>
+      <option value="2">每句 2 遍</option>
+      <option value="3" selected>每句 3 遍</option>
+      <option value="5">每句 5 遍</option>
+    </select>
+    <select class="mini-select" id="gapSel" title="句间停顿时长">
+      <option value="0">停顿 0s</option>
+      <option value="1" selected>停顿 1s</option>
+      <option value="2">停顿 2s</option>
+      <option value="3">停顿 3s</option>
+    </select>
+  </div>
+
+  <div class="sent-list" id="sentList"></div>
+
+  <details class="knowledge" id="knowledgeBox" style="display:none">
+    <summary>
+      <span>🏋️ 本条运动康复知识总结 &amp; 专业词表</span>
+      <button class="tiny-btn accent" id="copyMdBtn" type="button">复制 Markdown 到 Obsidian</button>
+    </summary>
+    <ul id="takeawayList"></ul>
+    <div class="gloss-grid" id="glossaryGrid"></div>
+  </details>
+</div>
+
+<audio id="audioEl" preload="auto" playsinline></audio>
+
+<div class="dock">
+  <div class="dock-inner">
+    <div class="prog-row">
+      <span id="curLabel">第 1 / 1 句</span>
+      <div class="prog-bar" id="progBar"><div class="prog-fill" id="progFill"></div></div>
+      <span id="loopStatus">就绪</span>
+    </div>
+    <div class="ctrl-row">
+      <div class="speed-row" id="speedRow">
+        <button class="spd" data-rate="0.5">0.5x</button>
+        <button class="spd" data-rate="0.65">0.65x</button>
+        <button class="spd" data-rate="0.75">0.75x</button>
+        <button class="spd" data-rate="0.85">0.85x</button>
+        <button class="spd active" data-rate="1">1.0x</button>
+        <button class="spd" data-rate="1.15">1.15x</button>
+        <button class="spd" data-rate="1.25">1.25x</button>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="nav-btn" id="prevBtn">⏮ 上一句</button>
+      <button class="nav-btn" id="replayBtn">🔁 重听</button>
+      <button class="nav-btn play" id="playBtn">▶ 播放本句</button>
+      <button class="nav-btn" id="nextBtn">下一句 ⏭</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="popup-backdrop" id="popupBackdrop">
+  <div class="popup">
+    <h3 id="popWord"></h3>
+    <div class="p-body" id="popBody"></div>
+    <div class="p-links" id="popLinks"></div>
+  </div>
+</div>
+
+<script>
+const LESSON = {"meta": {"id": "2dTVEsvBdJs", "title": "The SECRET to Instant Sciatica Relief at Home!", "title_zh": "梨状肌综合征与坐骨神经放射痛：先测神经张力与髋内旋，区分“过短”还是“拉长”", "author": "Squat University", "category": "腰背与髋部", "order": 5, "source_url": "https://www.youtube.com/watch?v=2dTVEsvBdJs", "duration": 60.23, "has_video": true}, "takeaways": ["解剖线索：臀大肌深层有一块小肌肉叫梨状肌（piriformis），发炎/紧张激惹邻近坐骨神经时，会引发臀髋痛并沿大腿后侧一路放射到小腿（radiating pain）。", "两项居家鉴别评估：① 坐骨神经张力测试（nerve tensioning）看是否诱发腿后侧放射痛；② 髋关节内旋对比（hip internal rotation）——非常关键的分型测试！", "分型对症处理（切忌盲目猛滚球！）：① 患侧髋内旋明显变少 = 「短缩型梨状肌综合征（short piriformis syndrome）」→ 滚球松解 2 分钟 + 4 字拉伸（figure-four stretch）+ 神经滑动（nerve glides）；② 患侧髋内旋反而更大 = 「拉长无力型（long piriformis syndrome）」→ 不应继续拉伸，而需要力量训练！"], "glossary": [{"term": "glute max", "zh": "臀大肌（gluteus maximus 简称）", "note": "臀部最表层的大块伸髋肌，梨状肌藏在它深处。"}, {"term": "piriformis", "zh": "梨状肌", "note": "髋深层外旋小肌，坐骨神经紧贴其下方（部分人群甚至穿行其中）。"}, {"term": "radiating pain", "zh": "放射痛（沿神经走向传导的疼痛/麻木）", "note": "区别于局部肌肉酸痛的重要神经症状线索。"}, {"term": "nerve tensioning", "zh": "神经张力测试（如坍塌试验 Slump Test）", "note": "通过牵拉神经链观察是否重现患者熟悉的腿后侧症状。"}, {"term": "hip internal rotation", "zh": "髋关节内旋", "note": "因梨状肌是髋外旋肌，其过紧会限制髋内旋角度，是鉴别短缩/拉长型的关键。"}, {"term": "short piriformis syndrome", "zh": "短缩型梨状肌综合征", "note": "表现为患侧髋内旋受限，适合滚球松解 + 4 字拉伸改善活动度。"}, {"term": "figure four position", "zh": "4 字拉伸体位（跷二郎腿式牵伸臀深层）", "note": "一侧脚踝搭在对侧膝上形成数字 4 的形状，精准拉伸梨状肌。"}, {"term": "long piriformis syndrome", "zh": "拉长无力型梨状肌综合征", "note": "表现为患侧髋内旋反而过度，此时再猛拉会越拉越糟，需要强化外旋力量。"}, {"term": "nerve glides", "zh": "神经滑动训练（神经松动术 / nerve flossing）", "note": "一端拉紧同时另一端放松，让坐骨神经在周围组织鞘内温和滑动减压。"}], "sentences": [{"id": 1, "start": 6.5, "end": 11.7, "en": "Rolling on a ball not only hits your glute max, but also a small muscle deep underneath: your piriformis.", "zh": "坐在按摩球上滚动不仅会按到你的臀大肌，还会按到它深层下方的一块小肌肉——梨状肌。", "note": "开头 0–6.5s 为导入镜头，正文从 6.5s 开始；hits = 按压刺激到。"}, {"id": 2, "start": 11.7, "end": 15.9, "en": "That, when irritated, can create pain in your hip and radiating pain down your leg.", "zh": "这块肌肉一旦受到激惹发炎，就会引发髋臀疼痛，并产生沿着腿部向下传导的放射痛。", "note": "irritated = 受到激惹/发炎敏感；radiating pain down your leg = 沿腿向下放射痛。"}, {"id": 3, "start": 15.94, "end": 20.7, "en": "This patient of mine had that problem, and his single-leg squat created hip pain all the way down his shin.", "zh": "我这位患者就有这个问题，他做单腿蹲时会产生从髋部一路传到小腿前侧的疼痛。", "note": "all the way down his shin = 一路向下传导到小腿胫骨处。"}, {"id": 4, "start": 20.86, "end": 23.36, "en": "And two tests gave me insight as to what to do next.", "zh": "而两项评估测试让我看清了接下来该怎么做。", "note": "give insight as to = 为……提供洞察/判断依据。"}, {"id": 5, "start": 23.5, "end": 25.64, "en": "Nerve tensioning on his right side: pain free.", "zh": "右侧做神经张力测试：完全无痛。", "note": "简短临床记录体，左右健患侧对比。"}, {"id": 6, "start": 25.72, "end": 30.08, "en": "But on his left, pushing his toes down recreated that pain in the back of his leg.", "zh": "但在左侧，向下伸直脚尖（或勾脚调整张力）就重现了他腿后侧的熟悉疼痛。", "note": "recreate that pain = 复现/重现症状（临床评估高频词）。"}, {"id": 7, "start": 30.26, "end": 33.72, "en": "When assessing his hip internal rotation, here's how much he had on his right side.", "zh": "在评估他的髋关节内旋角度时，这是他右侧的活动度。", "note": "assess = 临床评估。"}, {"id": 8, "start": 33.8, "end": 35.55, "en": "But on his left side, far less.", "zh": "但他的左侧明显小得多。", "note": "far less = 少得多。"}, {"id": 9, "start": 35.55, "end": 37.74, "en": "This meant he had short piriformis syndrome.", "zh": "这意味着他属于“短缩型梨状肌综合征”。", "note": "临床鉴别诊断关键句。"}, {"id": 10, "start": 37.78, "end": 45.02, "en": "So his exercises were two minutes of soft tissue work rolling on top of a ball, and stretching in this figure-four position.", "zh": "所以他的训练方案是：用按摩球做两分钟软组织放松，再配合这个 4 字形体位拉伸。", "note": "soft tissue work = 软组织松解（滚球/泡沫轴/手法）。"}, {"id": 11, "start": 45.18, "end": 47.53, "en": "Retesting after: more symmetrical rotation.", "zh": "做完立刻复测：双侧内旋对称多了。", "note": "symmetrical = 对称的。"}, {"id": 12, "start": 47.58, "end": 53.66, "en": "If he had more internal rotation on his problem side, it meant he would have long piriformis syndrome, and he needed a strength exercise instead.", "zh": "如果他患侧的髋内旋角度反而更大，那就说明属于“拉长型梨状肌综合征”，反而需要做力量训练而非拉伸。", "note": "反事实条件句（极高临床价值！）：拉长无力不能猛拉，要练力量。"}, {"id": 13, "start": 53.76, "end": 57.11, "en": "But after the mobility work he needed, we did nerve glides and retested.", "zh": "而在完成他所需的活动度放松后，我们做了坐骨神经滑动练习并再次复测。", "note": "nerve glides = 神经滑动练习。"}, {"id": 14, "start": 57.16, "end": 60.06, "en": "This was now pain free, showing he was now on the right track.", "zh": "这时已经无痛，说明他走在了正确的康复轨道上。", "note": "Test → Treat → Retest 完美收尾。"}], "audioSrc": "./audio.m4a", "videoSrc": "./video.mp4", "homeUrl": "../../", "mode": "pwa"};
+if (!LESSON) {
+  document.getElementById('lessonTitle').textContent = '未找到课程数据';
+  throw new Error('Missing LESSON payload');
+}
+
+const STORAGE_KEY = 'rehab_listen_v1_' + (LESSON.meta?.id || 'default');
+const saved = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; } })();
+
+let sentences = (saved.sentences && saved.sentences.length ? saved.sentences : LESSON.sentences).map(s => ({ ...s }));
+const glossary = LESSON.glossary || [];
+const takeaways = LESSON.takeaways || [];
+
+const state = {
+  idx: Math.min(saved.idx || 0, Math.max(0, sentences.length - 1)),
+  subMode: saved.subMode || 'blind',     // blind | en | bi
+  playMode: saved.playMode || 'pause',   // pause | loop | flow
+  loopCount: saved.loopCount ?? 3,       // 0 = infinite
+  gapSec: saved.gapSec ?? 1,
+  globalRate: saved.globalRate || 1,
+  stars: new Set(saved.stars || []),
+  starOnly: false,
+  revealed: {},                          // { idx: 'en' | 'bi' }
+  dictOpen: {},                          // { idx: boolean }
+  dictText: {},                          // { idx: string }
+  loopDone: 0,
+  gapTimer: null,
+  playing: false,
+  videoOpen: false,
+};
+
+const audioEl = document.getElementById('audioEl');
+const videoEl = document.getElementById('videoEl');
+const videoDrawer = document.getElementById('videoDrawer');
+const videoToggleBtn = document.getElementById('videoToggleBtn');
+const sentList = document.getElementById('sentList');
+const playBtn = document.getElementById('playBtn');
+const progFill = document.getElementById('progFill');
+const curLabel = document.getElementById('curLabel');
+const loopStatus = document.getElementById('loopStatus');
+const starFilterBtn = document.getElementById('starFilterBtn');
+const loopCountSel = document.getElementById('loopCountSel');
+const gapSel = document.getElementById('gapSel');
+
+audioEl.src = LESSON.audioSrc;
+if (LESSON.videoSrc) {
+  videoToggleBtn.style.display = '';
+}
+if (LESSON.homeUrl) {
+  const hl = document.getElementById('homeLink');
+  hl.href = LESSON.homeUrl;
+  hl.style.display = '';
+}
+
+document.title = (LESSON.meta?.title_zh || LESSON.meta?.title || '运动康复英语精听') + ' · 精听';
+document.getElementById('lessonTitle').textContent = LESSON.meta?.title || '精听练习';
+document.getElementById('lessonSub').textContent =
+  [LESSON.meta?.author, LESSON.meta?.title_zh, `${sentences.length} 句 · 纯音频盲听`].filter(Boolean).join(' · ');
+
+function persist() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      idx: state.idx,
+      subMode: state.subMode,
+      playMode: state.playMode,
+      loopCount: state.loopCount,
+      gapSec: state.gapSec,
+      globalRate: state.globalRate,
+      stars: [...state.stars],
+      sentences,
+    }));
+  } catch {}
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+function media() {
+  return state.videoOpen && LESSON.videoSrc ? videoEl : audioEl;
+}
+
+function visibleIndices() {
+  const all = sentences.map((_, i) => i);
+  if (!state.starOnly) return all;
+  const filtered = all.filter(i => state.stars.has(sentences[i].id));
+  return filtered.length ? filtered : all;
+}
+
+function rateFor() {
+  return state.globalRate || 1;
+}
+
+function clearGap() {
+  if (state.gapTimer) { clearTimeout(state.gapTimer); state.gapTimer = null; }
+}
+
+function stopPlayback() {
+  clearGap();
+  audioEl.pause();
+  if (LESSON.videoSrc) videoEl.pause();
+  state.playing = false;
+  updateDock();
+}
+
+function playSentence(i, resetLoop = true) {
+  if (i < 0 || i >= sentences.length) return;
+  clearGap();
+  state.idx = i;
+  if (resetLoop) state.loopDone = 0;
+  const s = sentences[i];
+  const m = media();
+  const other = m === videoEl ? audioEl : videoEl;
+  other.pause();
+  const rate = rateFor();
+  m.defaultPlaybackRate = rate;
+  m.playbackRate = rate;
+  try { m.currentTime = Math.max(0, s.start); } catch {}
+  const p = m.play();
+  m.playbackRate = rate;
+  state.playing = true;
+  if (p && p.then) {
+    p.then(() => { m.playbackRate = rateFor(); }).catch(() => {
+      state.playing = false;
+      updateDock();
+      toast('请再点一次「播放本句」启动声音');
+    });
+  }
+  renderSentences();
+  updateDock();
+  scrollActiveIntoView();
+  persist();
+}
+
+function togglePlay() {
+  const m = media();
+  if (state.playing && !m.paused) {
+    stopPlayback();
+    return;
+  }
+  const s = sentences[state.idx];
+  const t = m.currentTime || 0;
+  if (t >= s.start && t < s.end - 0.08) {
+    clearGap();
+    m.playbackRate = rateFor(state.idx);
+    m.play().then(() => { state.playing = true; updateDock(); }).catch(() => {});
+  } else {
+    playSentence(state.idx, true);
+  }
+}
+
+function stepSentence(delta) {
+  const vis = visibleIndices();
+  const pos = vis.indexOf(state.idx);
+  const nextPos = pos < 0 ? 0 : Math.max(0, Math.min(vis.length - 1, pos + delta));
+  playSentence(vis[nextPos], true);
+}
+
+function handleSentenceEnd() {
+  const m = media();
+  const s = sentences[state.idx];
+  m.pause();
+
+  if (state.playMode === 'pause') {
+    state.playing = false;
+    progFill.style.width = '100%';
+    loopStatus.textContent = '本句已播完';
+    updateDock();
+    return;
+  }
+
+  if (state.playMode === 'loop') {
+    state.loopDone += 1;
+    const target = state.loopCount; // 0 = infinite
+    if (target === 0 || state.loopDone < target) {
+      loopStatus.textContent = target === 0 ? `无限循环 · 第 ${state.loopDone} 遍完` : `第 ${state.loopDone}/${target} 遍完`;
+      state.gapTimer = setTimeout(() => {
+        if (!state.playing) return;
+        playSentence(state.idx, false);
+      }, state.gapSec * 1000);
+      return;
+    }
+    // Finished N loops -> move to next sentence
+    const vis = visibleIndices();
+    const pos = vis.indexOf(state.idx);
+    if (pos >= 0 && pos + 1 < vis.length) {
+      loopStatus.textContent = `完成 ${target} 遍，即将下一句`;
+      state.gapTimer = setTimeout(() => {
+        if (!state.playing) return;
+        playSentence(vis[pos + 1], true);
+      }, Math.max(400, state.gapSec * 1000));
+    } else {
+      state.playing = false;
+      loopStatus.textContent = '全部精听完成';
+      updateDock();
+      toast('全部句子循环完成！');
+    }
+    return;
+  }
+
+  // flow mode
+  const vis = visibleIndices();
+  const pos = vis.indexOf(state.idx);
+  if (pos >= 0 && pos + 1 < vis.length) {
+    state.gapTimer = setTimeout(() => {
+      if (!state.playing) return;
+      playSentence(vis[pos + 1], true);
+    }, state.gapSec * 1000);
+  } else {
+    state.playing = false;
+    loopStatus.textContent = '全文播完';
+    updateDock();
+  }
+}
+
+function tick() {
+  if (state.playing) {
+    const m = media();
+    const s = sentences[state.idx];
+    if (s && !m.paused) {
+      const t = m.currentTime;
+      const pct = Math.max(0, Math.min(100, ((t - s.start) / Math.max(0.1, s.end - s.start)) * 100));
+      progFill.style.width = pct.toFixed(1) + '%';
+      if (t >= s.end - 0.015) {
+        handleSentenceEnd();
+      }
+    }
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+// Escape & render interactive English text with rehab glossary highlights
+function esc(str) {
+  return String(str || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+const sortedGlossary = [...glossary].sort((a, b) => (b.term || '').length - (a.term || '').length);
+
+function renderEnglishHtml(text) {
+  let remaining = text;
+  const tokens = [];
+  // Match multi-word glossary terms first
+  while (remaining.length) {
+    let matched = null;
+    for (const g of sortedGlossary) {
+      const re = new RegExp('^' + g.term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-z])', 'i');
+      const m = remaining.match(re);
+      if (m) {
+        matched = { text: m[0], gloss: g };
+        break;
+      }
+    }
+    if (matched) {
+      tokens.push(`<span class="word term" data-term="${esc(matched.gloss.term)}">${esc(matched.text)}</span>`);
+      remaining = remaining.slice(matched.text.length);
+      continue;
+    }
+    const wordMatch = remaining.match(/^[A-Za-z]+(?:['’-][A-Za-z]+)*/);
+    if (wordMatch) {
+      tokens.push(`<span class="word" data-word="${esc(wordMatch[0])}">${esc(wordMatch[0])}</span>`);
+      remaining = remaining.slice(wordMatch[0].length);
+      continue;
+    }
+    tokens.push(esc(remaining[0]));
+    remaining = remaining.slice(1);
+  }
+  return tokens.join('');
+}
+
+function checkDictation(expected, typed) {
+  const norm = s => s.toLowerCase().replace(/[^a-z0-9'\s-]/g, '').split(/\s+/).filter(Boolean);
+  const expWords = norm(expected);
+  const gotSet = new Set(norm(typed));
+  let ok = 0;
+  const html = expWords.map(w => {
+    if (gotSet.has(w)) { ok++; return `<span class="dict-ok">${esc(w)}</span>`; }
+    return `<span class="dict-miss">${esc(w)}</span>`;
+  }).join(' ');
+  const pct = expWords.length ? Math.round((ok / expWords.length) * 100) : 0;
+  return `<div>命中率 <b>${pct}%</b>（${ok}/${expWords.length}）</div><div style="margin-top:4px">${html}</div>`;
+}
+
+function renderSentences() {
+  const vis = visibleIndices();
+  sentList.innerHTML = '';
+  for (const i of vis) {
+    const s = sentences[i];
+    const isActive = i === state.idx;
+    const rate = rateFor(i);
+    const localRev = state.revealed[i]; // undefined | 'en' | 'bi'
+    const showEn = state.subMode !== 'blind' || localRev === 'en' || localRev === 'bi';
+    const showZh = state.subMode === 'bi' || localRev === 'bi';
+    const starred = state.stars.has(s.id);
+    const dur = Math.max(0.1, s.end - s.start).toFixed(1);
+
+    const card = document.createElement('div');
+    card.className = 'sent' + (isActive ? ' active' : '');
+    card.dataset.idx = i;
+
+    const rateBadge = isActive && rate !== 1 ? `<span class="badge">${rate}x</span>` : '';
+    const textBody = showEn
+      ? `<div class="en-line">${renderEnglishHtml(s.en)}</div>` +
+        (showZh && s.zh ? `<div class="zh-line">${esc(s.zh)}</div>` : '') +
+        (showZh && s.note ? `<div class="note-line">💡 ${esc(s.note)}</div>` : '')
+      : `<div class="blind-mask">
+           <span>🎧 盲听中（${dur}秒）— 先听声音再核对</span>
+           <span>
+             <button type="button" data-act="peek-en">看英文</button>
+             <button type="button" data-act="peek-bi">看中英</button>
+           </span>
+         </div>`;
+
+    const dictOpen = !!state.dictOpen[i];
+    const dictVal = state.dictText[i] || '';
+    const dictRes = dictVal.trim() ? checkDictation(s.en, dictVal) : '';
+
+    card.innerHTML = `
+      <div class="sent-head">
+        <span class="idx">${i + 1}</span>
+        <span>${s.start.toFixed(1)}s – ${s.end.toFixed(1)}s (${dur}s)</span>
+        ${rateBadge}
+        <div class="sent-actions">
+          <button type="button" class="icon-btn ${starred ? 'starred' : ''}" data-act="star" title="收藏难句">${starred ? '★ 已收藏' : '☆ 收藏'}</button>
+        </div>
+      </div>
+      ${textBody}
+      <div class="sent-tools">
+        ${state.subMode === 'blind' ? `<button type="button" class="tiny-btn accent" data-act="toggle-peek">${showZh ? '恢复盲听' : showEn ? '展开中文' : '显示英文'}</button>` : ''}
+        ${state.subMode === 'en' ? `<button type="button" class="tiny-btn accent" data-act="toggle-peek">${showZh ? '隐藏中文' : '看中文'}</button>` : ''}
+        <button type="button" class="tiny-btn" data-act="dict">${dictOpen ? '收起听写' : '✍️ 听写检验'}</button>
+        <button type="button" class="tiny-btn" data-act="nudge-start-l">起点 -0.2s</button>
+        <button type="button" class="tiny-btn" data-act="nudge-start-r">起点 +0.2s</button>
+        <button type="button" class="tiny-btn" data-act="nudge-end-l">终点 -0.2s</button>
+        <button type="button" class="tiny-btn" data-act="nudge-end-r">终点 +0.2s</button>
+        ${i + 1 < sentences.length ? `<button type="button" class="tiny-btn" data-act="merge">与下句合并</button>` : ''}
+        ${saved.sentences ? `<button type="button" class="tiny-btn" data-act="reset-split">恢复原断句</button>` : ''}
+      </div>
+      <div class="dict-box ${dictOpen ? 'open' : ''}">
+        <textarea placeholder="听完这一句后，把你听到的英文敲在这里检查命中率..." data-act="dict-input">${esc(dictVal)}</textarea>
+        <div class="dict-result">${dictRes}</div>
+      </div>
+    `;
+    sentList.appendChild(card);
+  }
+  starFilterBtn.textContent = (state.starOnly ? '★ 只看收藏(' : '☆ 收藏(') + state.stars.size + ')';
+  starFilterBtn.classList.toggle('active', state.starOnly);
+}
+
+function scrollActiveIntoView() {
+  const el = sentList.querySelector(`.sent[data-idx="${state.idx}"]`);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function updateDock() {
+  const vis = visibleIndices();
+  const pos = Math.max(0, vis.indexOf(state.idx));
+  curLabel.textContent = `第 ${pos + 1} / ${vis.length} 句`;
+  playBtn.textContent = state.playing ? '⏸ 暂停' : '▶ 播放本句';
+
+  const r = rateFor();
+  document.querySelectorAll('#speedRow .spd').forEach(b => {
+    b.classList.toggle('active', Math.abs(parseFloat(b.dataset.rate) - r) < 0.01);
+  });
+
+  document.querySelectorAll('#subModeSeg button').forEach(b => b.classList.toggle('active', b.dataset.sub === state.subMode));
+  document.querySelectorAll('#playModeSeg button').forEach(b => b.classList.toggle('active', b.dataset.mode === state.playMode));
+  loopCountSel.style.display = state.playMode === 'loop' ? '' : 'none';
+  gapSel.style.display = state.playMode === 'pause' ? 'none' : '';
+  loopCountSel.value = String(state.loopCount);
+  gapSel.value = String(state.gapSec);
+
+  if (state.playing) {
+    if (state.playMode === 'loop') {
+      loopStatus.textContent = state.loopCount === 0
+        ? `循环第 ${state.loopDone + 1} 遍 · ${r}x`
+        : `第 ${state.loopDone + 1}/${state.loopCount} 遍 · ${r}x`;
+    } else if (state.playMode === 'pause') {
+      loopStatus.textContent = `播完停 · ${r}x`;
+    } else {
+      loopStatus.textContent = `连播中 · ${r}x`;
+    }
+  }
+}
+
+function openLookup(title, bodyHtml, queryWord) {
+  document.getElementById('popWord').textContent = title;
+  document.getElementById('popBody').innerHTML = bodyHtml;
+  const q = encodeURIComponent(queryWord || title);
+  document.getElementById('popLinks').innerHTML = `
+    <a href="https://dict.eudic.net/dicts/en/${q}" target="_blank" rel="noopener">欧路词典</a>
+    <a href="https://dictionary.cambridge.org/dictionary/english-chinese-simplified/${q}" target="_blank" rel="noopener">剑桥词典</a>
+    <a href="https://www.youdao.com/result?word=${q}&lang=en" target="_blank" rel="noopener">有道词典</a>
+    <button type="button" class="close-btn" id="popCloseBtn">关闭</button>
+  `;
+  document.getElementById('popupBackdrop').classList.add('open');
+  document.getElementById('popCloseBtn').onclick = () => document.getElementById('popupBackdrop').classList.remove('open');
+}
+
+document.getElementById('popupBackdrop').addEventListener('click', e => {
+  if (e.target.id === 'popupBackdrop') e.currentTarget.classList.remove('open');
+});
+
+sentList.addEventListener('click', e => {
+  const termEl = e.target.closest('.word.term');
+  if (termEl) {
+    e.stopPropagation();
+    const g = glossary.find(x => x.term.toLowerCase() === termEl.dataset.term.toLowerCase());
+    if (g) {
+      openLookup(g.term, `<b>${esc(g.zh)}</b>${g.note ? `<div style="margin-top:6px;color:var(--muted)">${esc(g.note)}</div>` : ''}`, g.term);
+    }
+    return;
+  }
+  const wordEl = e.target.closest('.word[data-word]');
+  if (wordEl) {
+    e.stopPropagation();
+    const w = wordEl.dataset.word;
+    openLookup(w, `点击下方词典查看「<b>${esc(w)}</b>」在运动康复语境中的释义与发音。`, w);
+    return;
+  }
+  const card = e.target.closest('.sent');
+  if (!card) return;
+  const i = Number(card.dataset.idx);
+  const actBtn = e.target.closest('[data-act]');
+  if (actBtn) {
+    e.stopPropagation();
+    const act = actBtn.dataset.act;
+    const s = sentences[i];
+    if (act === 'dict-input') return;
+    if (act === 'star') {
+      if (state.stars.has(s.id)) state.stars.delete(s.id); else state.stars.add(s.id);
+      persist(); renderSentences(); return;
+    }
+    if (act === 'peek-en') { state.revealed[i] = 'en'; renderSentences(); return; }
+    if (act === 'peek-bi') { state.revealed[i] = 'bi'; renderSentences(); return; }
+    if (act === 'toggle-peek') {
+      if (state.subMode === 'blind') {
+        state.revealed[i] = !state.revealed[i] ? 'en' : state.revealed[i] === 'en' ? 'bi' : undefined;
+      } else {
+        state.revealed[i] = state.revealed[i] === 'bi' ? undefined : 'bi';
+      }
+      renderSentences(); return;
+    }
+    if (act === 'dict') { state.dictOpen[i] = !state.dictOpen[i]; renderSentences(); return; }
+    if (act === 'nudge-start-l') { s.start = Math.max(0, +(s.start - 0.2).toFixed(2)); persist(); playSentence(i, true); return; }
+    if (act === 'nudge-start-r') { s.start = Math.min(s.end - 0.2, +(s.start + 0.2).toFixed(2)); persist(); playSentence(i, true); return; }
+    if (act === 'nudge-end-l') { s.end = Math.max(s.start + 0.2, +(s.end - 0.2).toFixed(2)); persist(); playSentence(i, true); return; }
+    if (act === 'nudge-end-r') { s.end = +(s.end + 0.2).toFixed(2); persist(); playSentence(i, true); return; }
+    if (act === 'merge' && i + 1 < sentences.length) {
+      const nxt = sentences[i + 1];
+      s.end = nxt.end;
+      s.en = (s.en + ' ' + nxt.en).trim();
+      s.zh = [s.zh, nxt.zh].filter(Boolean).join('');
+      s.note = [s.note, nxt.note].filter(Boolean).join('；');
+      sentences.splice(i + 1, 1);
+      persist(); playSentence(i, true); toast('已合并为同一句'); return;
+    }
+    if (act === 'reset-split') {
+      sentences = LESSON.sentences.map(x => ({ ...x }));
+      state.idx = Math.min(state.idx, sentences.length - 1);
+      persist(); renderSentences(); updateDock(); toast('已恢复默认断句'); return;
+    }
+  }
+  playSentence(i, true);
+});
+
+sentList.addEventListener('input', e => {
+  if (e.target.dataset.act === 'dict-input') {
+    const card = e.target.closest('.sent');
+    const i = Number(card.dataset.idx);
+    state.dictText[i] = e.target.value;
+    card.querySelector('.dict-result').innerHTML = e.target.value.trim() ? checkDictation(sentences[i].en, e.target.value) : '';
+  }
+});
+
+document.getElementById('subModeSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-sub]'); if (!b) return;
+  state.subMode = b.dataset.sub;
+  state.revealed = {};
+  persist(); renderSentences(); updateDock();
+});
+
+document.getElementById('playModeSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-mode]'); if (!b) return;
+  state.playMode = b.dataset.mode;
+  state.loopDone = 0;
+  persist(); updateDock();
+});
+
+loopCountSel.addEventListener('change', () => { state.loopCount = Number(loopCountSel.value); state.loopDone = 0; persist(); updateDock(); });
+gapSel.addEventListener('change', () => { state.gapSec = Number(gapSel.value); persist(); updateDock(); });
+
+document.getElementById('speedRow').addEventListener('click', e => {
+  const b = e.target.closest('.spd'); if (!b) return;
+  const r = parseFloat(b.dataset.rate);
+  state.globalRate = r;
+  audioEl.defaultPlaybackRate = r;
+  audioEl.playbackRate = r;
+  if (LESSON.videoSrc) {
+    videoEl.defaultPlaybackRate = r;
+    videoEl.playbackRate = r;
+  }
+  persist();
+  playSentence(state.idx, true);
+  toast(`已切换全局 ${r}x，立刻从本句开头播放`);
+});
+
+starFilterBtn.addEventListener('click', () => {
+  if (!state.starOnly && state.stars.size === 0) { toast('先点击句子右上角 ☆ 收藏难句'); return; }
+  state.starOnly = !state.starOnly;
+  const vis = visibleIndices();
+  if (!vis.includes(state.idx)) state.idx = vis[0];
+  renderSentences(); updateDock();
+});
+
+videoToggleBtn.addEventListener('click', () => {
+  const wasPlaying = state.playing;
+  stopPlayback();
+  state.videoOpen = !state.videoOpen;
+  if (state.videoOpen && LESSON.videoSrc && !videoEl.getAttribute('src')) {
+    videoEl.src = LESSON.videoSrc;
+  }
+  videoDrawer.classList.toggle('open', state.videoOpen);
+  videoToggleBtn.classList.toggle('active', state.videoOpen);
+  videoToggleBtn.textContent = state.videoOpen ? '隐藏视频(盲听)' : '看动作视频';
+  if (wasPlaying) playSentence(state.idx, false);
+});
+
+document.getElementById('prevBtn').addEventListener('click', () => stepSentence(-1));
+document.getElementById('nextBtn').addEventListener('click', () => stepSentence(1));
+document.getElementById('replayBtn').addEventListener('click', () => playSentence(state.idx, true));
+playBtn.addEventListener('click', togglePlay);
+
+document.getElementById('progBar').addEventListener('click', e => {
+  const rect = e.currentTarget.getBoundingClientRect();
+  const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  const s = sentences[state.idx];
+  media().currentTime = s.start + (s.end - s.start) * frac;
+});
+
+// Keyboard shortcuts for desktop users
+document.addEventListener('keydown', e => {
+  if (['TEXTAREA', 'INPUT', 'SELECT'].includes(document.activeElement?.tagName)) return;
+  if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+  else if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') { e.preventDefault(); stepSentence(-1); }
+  else if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') { e.preventDefault(); stepSentence(1); }
+  else if (e.key === 's' || e.key === 'S' || e.key === 'r' || e.key === 'R') { e.preventDefault(); playSentence(state.idx, true); }
+  else if (e.key === 'e' || e.key === 'E') {
+    state.revealed[state.idx] = state.revealed[state.idx] === 'en' ? undefined : 'en';
+    renderSentences();
+  } else if (e.key === 'c' || e.key === 'C') {
+    state.revealed[state.idx] = state.revealed[state.idx] === 'bi' ? undefined : 'bi';
+    renderSentences();
+  }
+});
+
+// Populate rehab knowledge & glossary panel
+if (takeaways.length || glossary.length) {
+  document.getElementById('knowledgeBox').style.display = '';
+  document.getElementById('takeawayList').innerHTML = takeaways.map(t => `<li>${esc(t)}</li>`).join('');
+  document.getElementById('glossaryGrid').innerHTML = glossary.map(g => `
+    <div class="gloss-item">
+      <div class="gloss-en">${esc(g.term)}</div>
+      <div class="gloss-zh">${esc(g.zh)}</div>
+      ${g.note ? `<div class="gloss-note">${esc(g.note)}</div>` : ''}
+    </div>
+  `).join('');
+  document.getElementById('copyMdBtn').addEventListener('click', e => {
+    e.preventDefault(); e.stopPropagation();
+    const md = [
+      `# ${LESSON.meta?.title || '运动康复精听笔记'}`,
+      LESSON.meta?.title_zh ? `> ${LESSON.meta.title_zh}` : '',
+      LESSON.meta?.source_url ? `- 来源：${LESSON.meta.author || ''} ${LESSON.meta.source_url}` : '',
+      '',
+      '## 运动康复核心要点',
+      ...takeaways.map(t => `- ${t}`),
+      '',
+      '## 专业英语词表',
+      '| 英文术语 | 中文释义 | 康复说明 |',
+      '| --- | --- | --- |',
+      ...glossary.map(g => `| ${g.term} | ${g.zh} | ${g.note || ''} |`),
+      '',
+      '## 逐句精听原文',
+      ...sentences.map((s, idx) => `${idx + 1}. ${s.en}${s.zh ? `\n   - ${s.zh}` : ''}`),
+    ].filter(x => x !== undefined).join('\n');
+    navigator.clipboard?.writeText(md).then(() => toast('已复制 Markdown，可直接粘贴到 Obsidian！'))
+      .catch(() => toast('复制失败，请手动选中复制'));
+  });
+}
+
+renderSentences();
+updateDock();
+</script>
+</body>
+</html>
