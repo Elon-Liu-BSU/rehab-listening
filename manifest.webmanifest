@@ -1,0 +1,23 @@
+{
+  "name": "运动康复英语精听台",
+  "short_name": "康复精听",
+  "description": "E3 Rehab & Squat University 纯音频盲听、完整句循环、倍速与康复术语精听工具",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fb",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

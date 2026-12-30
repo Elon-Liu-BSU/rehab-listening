@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="康复精听">
+<meta name="theme-color" content="#2563eb">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<title>运动康复英语精听台</title>
+<style>
+  :root {
+    --bg: #f5f7fb; --card: #fff; --ink: #182030; --muted: #64748b;
+    --line: #e2e8f0; --accent: #2563eb; --accent-soft: #dbeafe;
+    --ok: #15803d; --ok-soft: #dcfce7;
+    --shadow: 0 2px 10px rgba(15, 23, 42, .05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0c111a; --card: #141c28; --ink: #edf2f8; --muted: #94a3b8;
+      --line: #243043; --accent: #60a5fa; --accent-soft: #1e3a5f;
+      --ok: #4ade80; --ok-soft: #143624;
+      --shadow: 0 2px 12px rgba(0,0,0,.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 14px calc(32px + env(safe-area-inset-bottom, 0px));
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  .hero { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  h1 { margin: 0; font-size: 22px; line-height: 1.25; }
+  .lead { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+  .btn {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 999px; padding: 7px 13px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.cached { background: var(--ok-soft); color: var(--ok); border-color: transparent; }
+  .btn:active { transform: scale(.97); }
+
+  .pwa-tip {
+    background: var(--accent-soft); color: var(--ink); border-radius: 12px;
+    padding: 10px 12px; font-size: 12.5px; line-height: 1.5; margin-bottom: 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .pwa-tip button { border: 0; background: transparent; color: var(--muted); font-size: 16px; cursor: pointer; }
+
+  .filters { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; margin-bottom: 12px; }
+  .filters::-webkit-scrollbar { display: none; }
+  .tag-pill {
+    border: 1px solid var(--line); background: var(--card); color: var(--muted);
+    border-radius: 999px; padding: 6px 12px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .tag-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .list { display: flex; flex-direction: column; gap: 11px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 14px 15px; box-shadow: var(--shadow);
+  }
+  .card-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; font-size: 11.5px; }
+  .cat-badge { background: var(--accent-soft); color: var(--accent); padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+  .author-badge { background: var(--bg); color: var(--muted); padding: 2px 8px; border-radius: 999px; font-weight: 600; border: 1px solid var(--line); }
+  .prog-badge { margin-left: auto; color: var(--muted); font-weight: 600; }
+  .main-link { text-decoration: none; color: inherit; display: block; }
+  .c-title { font-size: 16.5px; font-weight: 700; line-height: 1.35; }
+  .c-zh { font-size: 13.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+  .c-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .c-meta { font-size: 12px; color: var(--muted); }
+  .c-acts { display: flex; gap: 7px; }
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+    background: #111827; color: #fff; padding: 8px 14px; border-radius: 999px;
+    font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .18s; z-index: 50;
+  }
+  .toast.show { opacity: .95; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>运动康复英语精听台</h1>
+      <p class="lead">E3 Rehab · Squat University · The Prehab Guys</p>
+    </div>
+    <button class="btn primary" id="cacheAllBtn">⬇ 全部离线缓存</button>
+  </div>
+
+  <div class="pwa-tip" id="pwaTip" style="display:none">
+    <span>📱 <b>iPhone 设为桌面 App</b>：点 Safari 底部「分享 ⬆️」→「添加到主屏幕」，缓存后地铁断网也能离线听。</span>
+    <button id="dismissTip" aria-label="关闭">×</button>
+  </div>
+
+  <div class="filters" id="catFilters"></div>
+  <div class="list" id="lessonList"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const CATALOG = [{"slug": "XXPjr1rx3EM", "id": "XXPjr1rx3EM", "title": "The BEST Way To Fix Shoulder Pain?😳", "title_zh": "解决肩痛的最佳方法？（倒置壶铃过顶稳定性评估与康复）", "author": "Squat University", "category": "肩部", "duration": 58.86, "count": 12, "glossary_count": 14, "audio": "audio.m4a", "has_video": true}, {"slug": "T8SSIlBzVZs", "id": "T8SSIlBzVZs", "title": "Leg Extension Isometrics For ACL Rehab", "title_zh": "ACL 术后康复：屈膝 60°–90° 坐姿伸膝等长训练（零韧带应变）", "author": "E3 Rehab", "category": "膝关节", "duration": 61.63, "count": 11, "glossary_count": 10, "audio": "audio.m4a", "has_video": true}, {"slug": "aFQLvojH1rQ", "id": "aFQLvojH1rQ", "title": "The Problem With Posture Exercises", "title_zh": "姿势矫正训练的误区：你缺的可能不是体态动作，而是日常活动量", "author": "E3 Rehab", "category": "脊柱与姿势", "duration": 53.5, "count": 8, "glossary_count": 11, "audio": "audio.m4a", "has_video": true}, {"slug": "r87GDB7XcZw", "id": "r87GDB7XcZw", "title": "Your Sprained Ankle Isn’t Healing (How to Fix!)", "title_zh": "陈旧性踝扭伤总好不了？距骨松动 + 胫骨旋转康复流程", "author": "Squat University", "category": "踝关节", "duration": 56.56, "count": 11, "glossary_count": 8, "audio": "audio.m4a", "has_video": true}, {"slug": "KymqL-idWXw", "id": "KymqL-idWXw", "title": "Back, Hip, or Knee Pain? Try Split Squats!", "title_zh": "腰、髋、膝痛怎么继续练下肢？负荷管理 + 分腿蹲精准调负荷", "author": "E3 Rehab", "category": "负荷管理与下肢", "duration": 103.84, "count": 18, "glossary_count": 15, "audio": "audio.m4a", "has_video": true}];
+const CACHE_NAME = 'rehab-listen-pwa-v1';
+let activeFilter = '全部';
+const cachedSlugs = new Set();
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// Show iOS Safari Add-to-Home-Screen hint when not already running standalone
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+if (!isStandalone && !localStorage.getItem('rehab_tip_dismissed')) {
+  document.getElementById('pwaTip').style.display = 'flex';
+}
+document.getElementById('dismissTip').onclick = () => {
+  localStorage.setItem('rehab_tip_dismissed', '1');
+  document.getElementById('pwaTip').style.display = 'none';
+};
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+async function checkCached() {
+  if (!('caches' in window)) return;
+  const cache = await caches.open(CACHE_NAME);
+  for (const item of CATALOG) {
+    const audioUrl = new URL(`./lessons/${item.slug}/${item.audio}`, location.href).href;
+    if (await cache.match(audioUrl)) cachedSlugs.add(item.slug);
+  }
+  render();
+}
+
+async function cacheLesson(item) {
+  if (!('caches' in window)) {
+    toast('当前浏览器环境不支持离线缓存，请用 HTTPS 或 Safari 打开');
+    return false;
+  }
+  const cache = await caches.open(CACHE_NAME);
+  const urls = [
+    `./lessons/${item.slug}/`,
+    `./lessons/${item.slug}/index.html`,
+    `./lessons/${item.slug}/${item.audio}`,
+  ];
+  for (const u of urls) {
+    const abs = new URL(u, location.href).href;
+    const res = await fetch(abs);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    await cache.put(abs, res);
+  }
+  cachedSlugs.add(item.slug);
+  return true;
+}
+
+function progressFor(item) {
+  try {
+    const saved = JSON.parse(localStorage.getItem('rehab_listen_v1_' + item.id) || '{}');
+    const idx = typeof saved.idx === 'number' ? saved.idx + 1 : 0;
+    const stars = Array.isArray(saved.stars) ? saved.stars.length : 0;
+    return { idx, stars };
+  } catch { return { idx: 0, stars: 0 }; }
+}
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+function renderFilters() {
+  const cats = ['全部', ...new Set(CATALOG.map(x => x.category).filter(Boolean)), ...new Set(CATALOG.map(x => x.author).filter(Boolean))];
+  const box = document.getElementById('catFilters');
+  box.innerHTML = cats.map(c => `<button class="tag-pill ${c === activeFilter ? 'active' : ''}" data-filter="${esc(c)}">${esc(c)}</button>`).join('');
+}
+
+function render() {
+  renderFilters();
+  const items = activeFilter === '全部'
+    ? CATALOG
+    : CATALOG.filter(x => x.category === activeFilter || x.author === activeFilter);
+  const list = document.getElementById('lessonList');
+  list.innerHTML = items.map(it => {
+    const mins = Math.floor((it.duration || 0) / 60);
+    const secs = Math.floor((it.duration || 0) % 60);
+    const dur = it.duration ? `${mins}:${String(secs).padStart(2, '0')}` : '';
+    const p = progressFor(it);
+    const progTxt = p.idx ? `上次听至第 ${p.idx}/${it.count} 句${p.stars ? ` · ⭐${p.stars}` : ''}` : `${it.count} 句精听`;
+    const isCached = cachedSlugs.has(it.slug);
+    return `
+      <div class="card">
+        <div class="card-top">
+          ${it.category ? `<span class="cat-badge">${esc(it.category)}</span>` : ''}
+          ${it.author ? `<span class="author-badge">${esc(it.author)}</span>` : ''}
+          <span class="prog-badge">${esc(progTxt)}</span>
+        </div>
+        <a class="main-link" href="./lessons/${esc(it.slug)}/">
+          <div class="c-title">${esc(it.title)}</div>
+          ${it.title_zh ? `<div class="c-zh">${esc(it.title_zh)}</div>` : ''}
+        </a>
+        <div class="c-foot">
+          <div class="c-meta">⏱ ${dur} · ${it.count} 句完整切分 · ${it.glossary_count || 0} 个康复术语</div>
+          <div class="c-acts">
+            <button class="btn ${isCached ? 'cached' : ''}" data-cache="${esc(it.slug)}">${isCached ? '✓ 已离线缓存' : '⬇ 离线缓存'}</button>
+            <a class="btn primary" href="./lessons/${esc(it.slug)}/">开始精听</a>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+document.getElementById('catFilters').addEventListener('click', e => {
+  const b = e.target.closest('button[data-filter]'); if (!b) return;
+  activeFilter = b.dataset.filter;
+  render();
+});
+
+document.getElementById('lessonList').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-cache]'); if (!b) return;
+  const item = CATALOG.find(x => x.slug === b.dataset.cache);
+  if (!item) return;
+  b.textContent = '缓存中...';
+  try {
+    await cacheLesson(item);
+    render();
+    toast(`「${item.title_zh || item.title}」已离线缓存！`);
+  } catch (err) {
+    render();
+    toast('缓存失败：' + err.message);
+  }
+});
+
+document.getElementById('cacheAllBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('cacheAllBtn');
+  btn.textContent = '正在缓存...';
+  let ok = 0;
+  for (const item of CATALOG) {
+    try { await cacheLesson(item); ok++; } catch {}
+  }
+  btn.textContent = `✓ 已缓存 ${ok}/${CATALOG.length} 课`;
+  render();
+  toast(`已离线缓存 ${ok} 门课程，断网也能听！`);
+});
+
+render();
+checkCached();
+</script>
+</body>
+</html>
