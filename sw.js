@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rehab-listen-pwa-v2';
+const CACHE_NAME = 'rehab-listen-pwa-v3';
 const CORE_URLS = [
   './',
   './index.html',
@@ -63,8 +63,20 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Audio/Video: check cache first (with 206 Range support), else pass straight to network
-  if (/\.(m4a|mp3|mp4|webm)$/i.test(url.pathname)) {
+  // Audio: fetch full Response cleanly (player converts to in-memory Blob URL for instant iOS seeking!)
+  // Video: support Range slicing if cached
+  if (/\.(m4a|mp3)$/i.test(url.pathname)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(url.href, { ignoreSearch: true });
+      if (cached) return req.headers.get('Range') ? serveWithRange(req, cached) : cached;
+      const net = await fetch(req);
+      if (net && net.status === 200) cache.put(url.href, net.clone());
+      return net;
+    })());
+    return;
+  }
+  if (/\.(mp4|webm)$/i.test(url.pathname)) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(url.href, { ignoreSearch: true });
