@@ -10,6 +10,20 @@
     "count": 12,
     "glossary_count": 14,
     "audio": "audio.m4a",
+    "clips": [
+      "clips/s01.m4a",
+      "clips/s02.m4a",
+      "clips/s03.m4a",
+      "clips/s04.m4a",
+      "clips/s05.m4a",
+      "clips/s06.m4a",
+      "clips/s07.m4a",
+      "clips/s08.m4a",
+      "clips/s09.m4a",
+      "clips/s10.m4a",
+      "clips/s11.m4a",
+      "clips/s12.m4a"
+    ],
     "has_video": true
   },
   {
@@ -23,6 +37,19 @@
     "count": 11,
     "glossary_count": 8,
     "audio": "audio.m4a",
+    "clips": [
+      "clips/s01.m4a",
+      "clips/s02.m4a",
+      "clips/s03.m4a",
+      "clips/s04.m4a",
+      "clips/s05.m4a",
+      "clips/s06.m4a",
+      "clips/s07.m4a",
+      "clips/s08.m4a",
+      "clips/s09.m4a",
+      "clips/s10.m4a",
+      "clips/s11.m4a"
+    ],
     "has_video": true
   },
   {
@@ -36,6 +63,21 @@
     "count": 13,
     "glossary_count": 6,
     "audio": "audio.m4a",
+    "clips": [
+      "clips/s01.m4a",
+      "clips/s02.m4a",
+      "clips/s03.m4a",
+      "clips/s04.m4a",
+      "clips/s05.m4a",
+      "clips/s06.m4a",
+      "clips/s07.m4a",
+      "clips/s08.m4a",
+      "clips/s09.m4a",
+      "clips/s10.m4a",
+      "clips/s11.m4a",
+      "clips/s12.m4a",
+      "clips/s13.m4a"
+    ],
     "has_video": true
   },
   {
@@ -49,6 +91,21 @@
     "count": 13,
     "glossary_count": 6,
     "audio": "audio.m4a",
+    "clips": [
+      "clips/s01.m4a",
+      "clips/s02.m4a",
+      "clips/s03.m4a",
+      "clips/s04.m4a",
+      "clips/s05.m4a",
+      "clips/s06.m4a",
+      "clips/s07.m4a",
+      "clips/s08.m4a",
+      "clips/s09.m4a",
+      "clips/s10.m4a",
+      "clips/s11.m4a",
+      "clips/s12.m4a",
+      "clips/s13.m4a"
+    ],
     "has_video": true
   },
   {
@@ -62,6 +119,22 @@
     "count": 14,
     "glossary_count": 9,
     "audio": "audio.m4a",
+    "clips": [
+      "clips/s01.m4a",
+      "clips/s02.m4a",
+      "clips/s03.m4a",
+      "clips/s04.m4a",
+      "clips/s05.m4a",
+      "clips/s06.m4a",
+      "clips/s07.m4a",
+      "clips/s08.m4a",
+      "clips/s09.m4a",
+      "clips/s10.m4a",
+      "clips/s11.m4a",
+      "clips/s12.m4a",
+      "clips/s13.m4a",
+      "clips/s14.m4a"
+    ],
     "has_video": true
   },
   {
@@ -75,6 +148,20 @@
     "count": 12,
     "glossary_count": 7,
     "audio": "audio.m4a",
+    "clips": [
+      "clips/s01.m4a",
+      "clips/s02.m4a",
+      "clips/s03.m4a",
+      "clips/s04.m4a",
+      "clips/s05.m4a",
+      "clips/s06.m4a",
+      "clips/s07.m4a",
+      "clips/s08.m4a",
+      "clips/s09.m4a",
+      "clips/s10.m4a",
+      "clips/s11.m4a",
+      "clips/s12.m4a"
+    ],
     "has_video": true
   },
   {
@@ -88,6 +175,22 @@
     "count": 14,
     "glossary_count": 9,
     "audio": "audio.m4a",
+    "clips": [
+      "clips/s01.m4a",
+      "clips/s02.m4a",
+      "clips/s03.m4a",
+      "clips/s04.m4a",
+      "clips/s05.m4a",
+      "clips/s06.m4a",
+      "clips/s07.m4a",
+      "clips/s08.m4a",
+      "clips/s09.m4a",
+      "clips/s10.m4a",
+      "clips/s11.m4a",
+      "clips/s12.m4a",
+      "clips/s13.m4a",
+      "clips/s14.m4a"
+    ],
     "has_video": true
   },
   {
@@ -101,6 +204,19 @@
     "count": 11,
     "glossary_count": 8,
     "audio": "audio.m4a",
+    "clips": [
+      "clips/s01.m4a",
+      "clips/s02.m4a",
+      "clips/s03.m4a",
+      "clips/s04.m4a",
+      "clips/s05.m4a",
+      "clips/s06.m4a",
+      "clips/s07.m4a",
+      "clips/s08.m4a",
+      "clips/s09.m4a",
+      "clips/s10.m4a",
+      "clips/s11.m4a"
+    ],
     "has_video": true
   },
   {
@@ -114,6 +230,19 @@
     "count": 11,
     "glossary_count": 10,
     "audio": "audio.m4a",
+    "clips": [
+      "clips/s01.m4a",
+      "clips/s02.m4a",
+      "clips/s03.m4a",
+      "clips/s04.m4a",
+      "clips/s05.m4a",
+      "clips/s06.m4a",
+      "clips/s07.m4a",
+      "clips/s08.m4a",
+      "clips/s09.m4a",
+      "clips/s10.m4a",
+      "clips/s11.m4a"
+    ],
     "has_video": true
   },
   {
@@ -127,6 +256,20 @@
     "count": 12,
     "glossary_count": 11,
     "audio": "audio.m4a",
+    "clips": [
+      "clips/s01.m4a",
+      "clips/s02.m4a",
+      "clips/s03.m4a",
+      "clips/s04.m4a",
+      "clips/s05.m4a",
+      "clips/s06.m4a",
+      "clips/s07.m4a",
+      "clips/s08.m4a",
+      "clips/s09.m4a",
+      "clips/s10.m4a",
+      "clips/s11.m4a",
+      "clips/s12.m4a"
+    ],
     "has_video": true
   },
   {
@@ -140,6 +283,19 @@
     "count": 11,
     "glossary_count": 9,
     "audio": "audio.m4a",
+    "clips": [
+      "clips/s01.m4a",
+      "clips/s02.m4a",
+      "clips/s03.m4a",
+      "clips/s04.m4a",
+      "clips/s05.m4a",
+      "clips/s06.m4a",
+      "clips/s07.m4a",
+      "clips/s08.m4a",
+      "clips/s09.m4a",
+      "clips/s10.m4a",
+      "clips/s11.m4a"
+    ],
     "has_video": false
   },
   {
@@ -153,6 +309,28 @@
     "count": 20,
     "glossary_count": 8,
     "audio": "audio.m4a",
+    "clips": [
+      "clips/s01.m4a",
+      "clips/s02.m4a",
+      "clips/s03.m4a",
+      "clips/s04.m4a",
+      "clips/s05.m4a",
+      "clips/s06.m4a",
+      "clips/s07.m4a",
+      "clips/s08.m4a",
+      "clips/s09.m4a",
+      "clips/s10.m4a",
+      "clips/s11.m4a",
+      "clips/s12.m4a",
+      "clips/s13.m4a",
+      "clips/s14.m4a",
+      "clips/s15.m4a",
+      "clips/s16.m4a",
+      "clips/s17.m4a",
+      "clips/s18.m4a",
+      "clips/s19.m4a",
+      "clips/s20.m4a"
+    ],
     "has_video": true
   },
   {
@@ -166,6 +344,21 @@
     "count": 13,
     "glossary_count": 6,
     "audio": "audio.m4a",
+    "clips": [
+      "clips/s01.m4a",
+      "clips/s02.m4a",
+      "clips/s03.m4a",
+      "clips/s04.m4a",
+      "clips/s05.m4a",
+      "clips/s06.m4a",
+      "clips/s07.m4a",
+      "clips/s08.m4a",
+      "clips/s09.m4a",
+      "clips/s10.m4a",
+      "clips/s11.m4a",
+      "clips/s12.m4a",
+      "clips/s13.m4a"
+    ],
     "has_video": false
   },
   {
@@ -179,6 +372,17 @@
     "count": 9,
     "glossary_count": 6,
     "audio": "audio.m4a",
+    "clips": [
+      "clips/s01.m4a",
+      "clips/s02.m4a",
+      "clips/s03.m4a",
+      "clips/s04.m4a",
+      "clips/s05.m4a",
+      "clips/s06.m4a",
+      "clips/s07.m4a",
+      "clips/s08.m4a",
+      "clips/s09.m4a"
+    ],
     "has_video": true
   },
   {
@@ -192,6 +396,14 @@
     "count": 6,
     "glossary_count": 4,
     "audio": "audio.m4a",
+    "clips": [
+      "clips/s01.m4a",
+      "clips/s02.m4a",
+      "clips/s03.m4a",
+      "clips/s04.m4a",
+      "clips/s05.m4a",
+      "clips/s06.m4a"
+    ],
     "has_video": true
   },
   {
@@ -205,6 +417,16 @@
     "count": 8,
     "glossary_count": 11,
     "audio": "audio.m4a",
+    "clips": [
+      "clips/s01.m4a",
+      "clips/s02.m4a",
+      "clips/s03.m4a",
+      "clips/s04.m4a",
+      "clips/s05.m4a",
+      "clips/s06.m4a",
+      "clips/s07.m4a",
+      "clips/s08.m4a"
+    ],
     "has_video": true
   },
   {
@@ -218,6 +440,26 @@
     "count": 18,
     "glossary_count": 15,
     "audio": "audio.m4a",
+    "clips": [
+      "clips/s01.m4a",
+      "clips/s02.m4a",
+      "clips/s03.m4a",
+      "clips/s04.m4a",
+      "clips/s05.m4a",
+      "clips/s06.m4a",
+      "clips/s07.m4a",
+      "clips/s08.m4a",
+      "clips/s09.m4a",
+      "clips/s10.m4a",
+      "clips/s11.m4a",
+      "clips/s12.m4a",
+      "clips/s13.m4a",
+      "clips/s14.m4a",
+      "clips/s15.m4a",
+      "clips/s16.m4a",
+      "clips/s17.m4a",
+      "clips/s18.m4a"
+    ],
     "has_video": true
   }
 ]
