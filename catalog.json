@@ -24,6 +24,7 @@
       "clips/s11.m4a",
       "clips/s12.m4a"
     ],
+    "cache_bytes": 1666720,
     "has_video": true
   },
   {
@@ -50,6 +51,7 @@
       "clips/s10.m4a",
       "clips/s11.m4a"
     ],
+    "cache_bytes": 1555466,
     "has_video": true
   },
   {
@@ -78,6 +80,7 @@
       "clips/s12.m4a",
       "clips/s13.m4a"
     ],
+    "cache_bytes": 1485439,
     "has_video": true
   },
   {
@@ -106,6 +109,7 @@
       "clips/s12.m4a",
       "clips/s13.m4a"
     ],
+    "cache_bytes": 1559129,
     "has_video": true
   },
   {
@@ -135,6 +139,7 @@
       "clips/s13.m4a",
       "clips/s14.m4a"
     ],
+    "cache_bytes": 1692885,
     "has_video": true
   },
   {
@@ -162,6 +167,7 @@
       "clips/s11.m4a",
       "clips/s12.m4a"
     ],
+    "cache_bytes": 1630082,
     "has_video": true
   },
   {
@@ -191,6 +197,7 @@
       "clips/s13.m4a",
       "clips/s14.m4a"
     ],
+    "cache_bytes": 2010955,
     "has_video": true
   },
   {
@@ -217,6 +224,7 @@
       "clips/s10.m4a",
       "clips/s11.m4a"
     ],
+    "cache_bytes": 1552022,
     "has_video": true
   },
   {
@@ -243,6 +251,7 @@
       "clips/s10.m4a",
       "clips/s11.m4a"
     ],
+    "cache_bytes": 1805644,
     "has_video": true
   },
   {
@@ -270,6 +279,7 @@
       "clips/s11.m4a",
       "clips/s12.m4a"
     ],
+    "cache_bytes": 3107094,
     "has_video": true
   },
   {
@@ -296,6 +306,7 @@
       "clips/s10.m4a",
       "clips/s11.m4a"
     ],
+    "cache_bytes": 2169175,
     "has_video": false
   },
   {
@@ -331,6 +342,7 @@
       "clips/s19.m4a",
       "clips/s20.m4a"
     ],
+    "cache_bytes": 2784967,
     "has_video": true
   },
   {
@@ -359,6 +371,7 @@
       "clips/s12.m4a",
       "clips/s13.m4a"
     ],
+    "cache_bytes": 2426515,
     "has_video": false
   },
   {
@@ -383,6 +396,7 @@
       "clips/s08.m4a",
       "clips/s09.m4a"
     ],
+    "cache_bytes": 1514612,
     "has_video": true
   },
   {
@@ -404,6 +418,7 @@
       "clips/s05.m4a",
       "clips/s06.m4a"
     ],
+    "cache_bytes": 720758,
     "has_video": true
   },
   {
@@ -427,6 +442,7 @@
       "clips/s07.m4a",
       "clips/s08.m4a"
     ],
+    "cache_bytes": 1556097,
     "has_video": true
   },
   {
@@ -460,6 +476,7 @@
       "clips/s17.m4a",
       "clips/s18.m4a"
     ],
+    "cache_bytes": 2944945,
     "has_video": true
   }
 ]

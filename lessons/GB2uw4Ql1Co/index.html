@@ -269,14 +269,19 @@
       <button data-mode="loop">单句循环</button>
       <button data-mode="flow">全文连播</button>
     </div>
+    <button class="pill-btn" id="playAllBtn" type="button" title="从第 1 句到末尾无缝通听整篇音频">🎧 从头通听</button>
     <select class="mini-select" id="loopCountSel" title="每句循环次数">
       <option value="0">无限循环 ∞</option>
       <option value="2">每句 2 遍</option>
       <option value="3" selected>每句 3 遍</option>
       <option value="5">每句 5 遍</option>
     </select>
+    <select class="mini-select" id="flowLoopSel" title="全文播完后是否整篇循环" style="display:none">
+      <option value="0" selected>通听 1 遍</option>
+      <option value="1">整篇循环 ∞</option>
+    </select>
     <select class="mini-select" id="gapSel" title="句间停顿时长">
-      <option value="0">停顿 0s</option>
+      <option value="0">无缝 (0s)</option>
       <option value="1" selected>停顿 1s</option>
       <option value="2">停顿 2s</option>
       <option value="3">停顿 3s</option>
@@ -341,7 +346,7 @@ if (!LESSON) {
   throw new Error('Missing LESSON payload');
 }
 
-const APP_VERSION = 'v4';
+const APP_VERSION = 'v5';
 const STORAGE_KEY = 'rehab_listen_v1_' + (LESSON.meta?.id || 'default');
 const saved = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; } })();
 
@@ -357,6 +362,7 @@ const state = {
   subMode: saved.subMode || 'blind',     // blind | en | bi
   playMode: saved.playMode || 'pause',   // pause | loop | flow
   loopCount: saved.loopCount ?? 3,       // 0 = infinite
+  flowLoop: !!saved.flowLoop,            // loop entire lesson in flow mode
   gapSec: saved.gapSec ?? 1,
   globalRate: saved.globalRate || 1,
   stars: new Set(saved.stars || []),
@@ -368,11 +374,12 @@ const state = {
   loopDone: 0,
   gapTimer: null,
   playing: false,
+  seamlessFlow: false,                   // true when playing unbroken full audio.m4a/video.mp4 from start to end
   videoOpen: false,
   playToken: 0,
   seekReady: false,
   loadedClipSrc: '',
-  offlineClipUrls: {},                   // { './clips/s01.m4a': 'blob:...' }
+  offlineClipUrls: {},                   // { './clips/s01.m4a': 'blob:...', './audio.m4a': 'blob:...' }
 };
 
 const audioEl = document.getElementById('audioEl');
@@ -381,11 +388,13 @@ const videoDrawer = document.getElementById('videoDrawer');
 const videoToggleBtn = document.getElementById('videoToggleBtn');
 const sentList = document.getElementById('sentList');
 const playBtn = document.getElementById('playBtn');
+const playAllBtn = document.getElementById('playAllBtn');
 const progFill = document.getElementById('progFill');
 const curLabel = document.getElementById('curLabel');
 const loopStatus = document.getElementById('loopStatus');
 const starFilterBtn = document.getElementById('starFilterBtn');
 const loopCountSel = document.getElementById('loopCountSel');
+const flowLoopSel = document.getElementById('flowLoopSel');
 const gapSel = document.getElementById('gapSel');
 
 async function loadClipFromCache(relClip) {
@@ -408,6 +417,9 @@ async function loadClipFromCache(relClip) {
 
 async function hydrateOfflineClipsIfNeeded() {
   if (!('caches' in window) || navigator.onLine) return;
+  if (LESSON.audioSrc && !LESSON.audioSrc.startsWith('data:')) {
+    await loadClipFromCache(LESSON.audioSrc);
+  }
   for (const s of sentences) {
     if (s.clip && !s.clip.startsWith('data:')) {
       await loadClipFromCache(s.clip);
@@ -438,6 +450,7 @@ function persist() {
       subMode: state.subMode,
       playMode: state.playMode,
       loopCount: state.loopCount,
+      flowLoop: state.flowLoop,
       gapSec: state.gapSec,
       globalRate: state.globalRate,
       stars: [...state.stars],
@@ -551,9 +564,109 @@ function seekExact(m, targetTime, timeoutMs = 1500) {
   });
 }
 
+function playFullSeamless(fromStart = true) {
+  clearGap();
+  const token = ++state.playToken;
+  state.seamlessFlow = true;
+  state.starOnly = false;
+  if (fromStart) state.idx = 0;
+
+  const rate = rateFor();
+  const m = media();
+  const other = m === videoEl ? audioEl : videoEl;
+  other.pause();
+  other.muted = false;
+
+  state.playing = true;
+  state.seekReady = true;
+  if (fromStart) progFill.style.width = '0%';
+  renderSentences();
+  updateDock();
+  scrollActiveIntoView();
+  persist();
+
+  if (m === audioEl) {
+    const fullSrc = state.offlineClipUrls[LESSON.audioSrc] || LESSON.audioSrc;
+    const sameFull = (state.loadedClipSrc === fullSrc) && (audioEl.readyState >= 2);
+    audioEl.pause();
+    audioEl.muted = false;
+    if (!sameFull) {
+      audioEl.src = fullSrc;
+      state.loadedClipSrc = fullSrc;
+      audioEl.load();
+    } else if (fromStart) {
+      if (fullSrc.startsWith('blob:') && audioEl.currentTime > 0.05) {
+        audioEl.load();
+      } else {
+        try { audioEl.currentTime = 0; } catch {}
+      }
+    }
+    applyRate(audioEl, rate);
+
+    const p = audioEl.play();
+    if (p && p.then) {
+      p.then(() => {
+        if (token !== state.playToken) { audioEl.pause(); return; }
+        applyRate(audioEl, rateFor());
+      }).catch(async () => {
+        if (token !== state.playToken) return;
+        const fallback = await loadClipFromCache(LESSON.audioSrc);
+        if (token !== state.playToken) return;
+        if (fallback && fallback !== fullSrc) {
+          audioEl.src = fallback;
+          state.loadedClipSrc = fallback;
+          audioEl.load();
+          applyRate(audioEl, rateFor());
+          audioEl.play().then(() => {
+            if (token !== state.playToken) { audioEl.pause(); return; }
+            applyRate(audioEl, rateFor());
+          }).catch(() => {
+            if (token !== state.playToken) return;
+            state.playing = false;
+            state.seekReady = false;
+            updateDock();
+            toast('请再点一次「从头通听」启动声音');
+          });
+          return;
+        }
+        state.playing = false;
+        state.seekReady = false;
+        updateDock();
+        toast('请再点一次「从头通听」启动声音');
+      });
+    }
+    return;
+  }
+
+  // Video seamless playback from 0s
+  if (LESSON.videoSrc && !videoEl.getAttribute('src')) {
+    videoEl.src = LESSON.videoSrc;
+    videoEl.load();
+  }
+  if (fromStart) {
+    try { videoEl.currentTime = 0; } catch {}
+  }
+  applyRate(videoEl, rate);
+  videoEl.muted = false;
+  const vp = videoEl.play();
+  if (vp && vp.then) {
+    vp.then(() => {
+      if (token !== state.playToken) { videoEl.pause(); return; }
+      applyRate(videoEl, rateFor());
+    }).catch(() => {
+      if (token !== state.playToken) return;
+      state.playing = false;
+      state.seekReady = false;
+      updateDock();
+      toast('请再点一次「从头通听」启动播放');
+    });
+  }
+}
+
 function playSentence(i, resetLoop = true, fromGesture = false) {
   if (i < 0 || i >= sentences.length) return;
   clearGap();
+  state.seamlessFlow = false;
   const token = ++state.playToken;
   state.idx = i;
   if (resetLoop) state.loopDone = 0;
@@ -684,6 +797,24 @@ function togglePlay() {
     stopPlayback();
     return;
   }
+  if (state.seamlessFlow) {
+    const dur = Number.isFinite(m.duration) && m.duration > 0 ? m.duration : 0;
+    if (m.readyState >= 2 && !m.ended && m.currentTime > 0.05 && (!dur || m.currentTime < dur - 0.15)) {
+      clearGap();
+      applyRate(m, rateFor());
+      m.muted = false;
+      state.seekReady = true;
+      state.playing = true;
+      updateDock();
+      m.play().then(() => applyRate(m, rateFor())).catch(() => {
+        state.playing = false;
+        updateDock();
+      });
+      return;
+    }
+    playFullSeamless(true);
+    return;
+  }
   if (useClipMode(s)) {
     const clipSrc = clipSrcFor(s);
     const dur = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : (s.end - s.start);
@@ -733,6 +864,24 @@ function handleSentenceEnd(expectedToken) {
   state.seekReady = false;
   m.pause();
 
+  if (state.seamlessFlow) {
+    if (state.flowLoop) {
+      loopStatus.textContent = '整篇播完，即将重新通听...';
+      state.gapTimer = setTimeout(() => {
+        if (!state.playing) return;
+        playFullSeamless(true);
+      }, 800);
+      return;
+    }
+    state.playing = false;
+    state.seamlessFlow = false;
+    progFill.style.width = '100%';
+    loopStatus.textContent = '全文通听完成';
+    updateDock();
+    toast('整篇已无缝通听完毕！');
+    return;
+  }
+
   if (state.playMode === 'pause') {
     state.playing = false;
     progFill.style.width = '100%';
@@ -769,7 +918,7 @@ function handleSentenceEnd(expectedToken) {
     return;
   }
 
-  // flow mode
+  // flow mode (clip-by-clip with optional shadowing pause)
   const vis = visibleIndices();
   const pos = vis.indexOf(state.idx);
   if (pos >= 0 && pos + 1 < vis.length) {
@@ -777,6 +926,12 @@ function handleSentenceEnd(expectedToken) {
       if (!state.playing) return;
       playSentence(vis[pos + 1], true, false);
     }, state.gapSec * 1000);
+  } else if (state.flowLoop && vis.length > 0) {
+    loopStatus.textContent = '全文播完，即将重新连播...';
+    state.gapTimer = setTimeout(() => {
+      if (!state.playing) return;
+      playSentence(vis[0], true, false);
+    }, Math.max(800, state.gapSec * 1000));
   } else {
     state.playing = false;
     loopStatus.textContent = '全文播完';
@@ -784,11 +939,44 @@ function handleSentenceEnd(expectedToken) {
   }
 }
 
+function syncActiveCardVisual(newIdx) {
+  if (newIdx === state.idx) return;
+  const prevEl = sentList.querySelector(`.sent[data-idx="${state.idx}"]`);
+  const nextEl = sentList.querySelector(`.sent[data-idx="${newIdx}"]`);
+  if (prevEl) prevEl.classList.remove('active');
+  if (nextEl) nextEl.classList.add('active');
+  state.idx = newIdx;
+  curLabel.textContent = `通听第 ${newIdx + 1} / ${sentences.length} 句`;
+  if (nextEl) nextEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
 function checkPlaybackProgress() {
   if (!state.playing || !state.seekReady) return;
-  const s = sentences[state.idx];
   const m = media();
-  if (!s || m.paused || m.seeking) return;
+  if (m.paused || m.seeking) return;
+
+  if (state.seamlessFlow) {
+    const dur = (Number.isFinite(m.duration) && m.duration > 0)
+      ? m.duration
+      : Math.max(0.1, sentences[sentences.length - 1]?.end || 1);
+    const t = m.currentTime;
+    const pct = Math.max(0, Math.min(100, (t / dur) * 100));
+    progFill.style.width = pct.toFixed(1) + '%';
+    // Highlight whichever sentence is currently speaking
+    let match = state.idx;
+    for (let j = 0; j < sentences.length; j++) {
+      if (t >= sentences[j].start - 0.05 && t <= sentences[j].end + 0.15) {
+        match = j;
+        break;
+      }
+      if (t >= sentences[j].start) match = j;
+    }
+    syncActiveCardVisual(match);
+    return;
+  }
+
+  const s = sentences[state.idx];
+  if (!s) return;
 
   if (useClipMode(s)) {
     const dur = (Number.isFinite(audioEl.duration) && audioEl.duration > 0) ? audioEl.duration : Math.max(0.1, s.end - s.start);
@@ -941,8 +1129,15 @@ function scrollActiveIntoView() {
 function updateDock() {
   const vis = visibleIndices();
   const pos = Math.max(0, vis.indexOf(state.idx));
-  curLabel.textContent = `第 ${pos + 1} / ${vis.length} 句`;
-  playBtn.textContent = state.playing ? '⏸ 暂停' : '▶ 播放本句';
+  curLabel.textContent = state.seamlessFlow
+    ? `通听第 ${state.idx + 1} / ${sentences.length} 句`
+    : `第 ${pos + 1} / ${vis.length} 句`;
+  playBtn.textContent = state.playing
+    ? '⏸ 暂停'
+    : (state.seamlessFlow ? '▶ 继续通听' : '▶ 播放本句');
+
+  playAllBtn.classList.toggle('active', state.seamlessFlow && state.playing);
+  playAllBtn.textContent = (state.seamlessFlow && state.playing) ? '⏹ 停止通听' : '🎧 从头通听';
 
   const r = rateFor();
   document.querySelectorAll('#speedRow .spd').forEach(b => {
@@ -951,20 +1146,24 @@ function updateDock() {
 
   document.querySelectorAll('#subModeSeg button').forEach(b => b.classList.toggle('active', b.dataset.sub === state.subMode));
   document.querySelectorAll('#playModeSeg button').forEach(b => b.classList.toggle('active', b.dataset.mode === state.playMode));
-  loopCountSel.style.display = state.playMode === 'loop' ? '' : 'none';
-  gapSel.style.display = state.playMode === 'pause' ? 'none' : '';
+  loopCountSel.style.display = (!state.seamlessFlow && state.playMode === 'loop') ? '' : 'none';
+  flowLoopSel.style.display = (state.seamlessFlow || state.playMode === 'flow') ? '' : 'none';
+  gapSel.style.display = (!state.seamlessFlow && state.playMode !== 'pause') ? '' : 'none';
   loopCountSel.value = String(state.loopCount);
+  flowLoopSel.value = state.flowLoop ? '1' : '0';
   gapSel.value = String(state.gapSec);
 
   if (state.playing) {
-    if (state.playMode === 'loop') {
+    if (state.seamlessFlow) {
+      loopStatus.textContent = (state.flowLoop ? '整篇无缝循环' : '全文无缝通听') + ` · ${r}x`;
+    } else if (state.playMode === 'loop') {
       loopStatus.textContent = state.loopCount === 0
         ? `循环第 ${state.loopDone + 1} 遍 · ${r}x`
         : `第 ${state.loopDone + 1}/${state.loopCount} 遍 · ${r}x`;
     } else if (state.playMode === 'pause') {
       loopStatus.textContent = `播完停 · ${r}x`;
     } else {
-      loopStatus.textContent = `连播中 · ${r}x`;
+      loopStatus.textContent = (state.flowLoop ? '连播循环中' : '连播中') + ` · ${r}x`;
     }
   }
 }
@@ -1073,10 +1272,27 @@ document.getElementById('playModeSeg').addEventListener('click', e => {
   const b = e.target.closest('button[data-mode]'); if (!b) return;
   state.playMode = b.dataset.mode;
   state.loopDone = 0;
+  if (state.playMode !== 'flow') state.seamlessFlow = false;
   persist(); updateDock();
+  if (state.playMode === 'flow') {
+    toast('已切换全文连播：点「🎧 从头通听」可无缝顺听整篇');
+  }
+});
+
+playAllBtn.addEventListener('click', () => {
+  if (state.seamlessFlow && state.playing) {
+    stopPlayback();
+    state.seamlessFlow = false;
+    loopStatus.textContent = '已停止通听';
+    updateDock();
+    return;
+  }
+  playFullSeamless(true);
+  toast('开始从头无缝通听整篇');
 });
 
 loopCountSel.addEventListener('change', () => { state.loopCount = Number(loopCountSel.value); state.loopDone = 0; persist(); updateDock(); });
+flowLoopSel.addEventListener('change', () => { state.flowLoop = flowLoopSel.value === '1'; persist(); updateDock(); });
 gapSel.addEventListener('change', () => { state.gapSec = Number(gapSel.value); persist(); updateDock(); });
 
 document.getElementById('speedRow').addEventListener('click', e => {
@@ -1086,8 +1302,13 @@ document.getElementById('speedRow').addEventListener('click', e => {
   applyRate(audioEl, r);
   if (LESSON.videoSrc) applyRate(videoEl, r);
   persist();
-  playSentence(state.idx, true, true);
-  toast(`已切换全局 ${r}x，立刻从本句开头播放`);
+  if (state.seamlessFlow && state.playing) {
+    updateDock();
+    toast(`通听速度已实时切为 ${r}x`);
+  } else {
+    playSentence(state.idx, true, true);
+    toast(`已切换全局 ${r}x，立刻从本句开头播放`);
+  }
 });
 
 starFilterBtn.addEventListener('click', () => {
@@ -1100,6 +1321,7 @@ starFilterBtn.addEventListener('click', () => {
 
 videoToggleBtn.addEventListener('click', () => {
   const wasPlaying = state.playing;
+  const wasSeamless = state.seamlessFlow;
   stopPlayback();
   state.videoOpen = !state.videoOpen;
   if (state.videoOpen && LESSON.videoSrc && !videoEl.getAttribute('src')) {
@@ -1108,7 +1330,10 @@ videoToggleBtn.addEventListener('click', () => {
   videoDrawer.classList.toggle('open', state.videoOpen);
   videoToggleBtn.classList.toggle('active', state.videoOpen);
   videoToggleBtn.textContent = state.videoOpen ? '隐藏视频(盲听)' : '看动作视频';
-  if (wasPlaying) playSentence(state.idx, false, true);
+  if (wasPlaying) {
+    if (wasSeamless) playFullSeamless(true);
+    else playSentence(state.idx, false, true);
+  }
 });
 
 document.getElementById('prevBtn').addEventListener('click', () => stepSentence(-1));
@@ -1120,7 +1345,11 @@ document.getElementById('progBar').addEventListener('click', e => {
   const rect = e.currentTarget.getBoundingClientRect();
   const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
   const s = sentences[state.idx];
-  if (useClipMode(s)) {
+  if (state.seamlessFlow) {
+    const m = media();
+    const dur = (Number.isFinite(m.duration) && m.duration > 0) ? m.duration : (sentences[sentences.length - 1]?.end || 1);
+    try { m.currentTime = dur * frac; } catch {}
+  } else if (useClipMode(s)) {
     const dur = (Number.isFinite(audioEl.duration) && audioEl.duration > 0) ? audioEl.duration : (s.end - s.start);
     try { audioEl.currentTime = dur * frac; } catch {}
   } else {
