@@ -88,6 +88,54 @@
     font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .18s; z-index: 50;
   }
   .toast.show { opacity: .95; }
+
+  .vocab-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 80;
+    display: none; align-items: flex-end; justify-content: center; padding: 12px;
+  }
+  .vocab-backdrop.open { display: flex; }
+  .vocab-modal {
+    width: 100%; max-width: 680px; max-height: 85vh; display: flex; flex-direction: column;
+    background: var(--card); border-radius: 18px; border: 1px solid var(--line);
+    box-shadow: 0 12px 36px rgba(0,0,0,.28); overflow: hidden;
+  }
+  .vm-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 13px 15px; border-bottom: 1px solid var(--line);
+  }
+  .vm-head h3 { margin: 0; font-size: 16.5px; }
+  .vm-bar {
+    padding: 10px 14px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px;
+    background: var(--bg);
+  }
+  .vm-tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .tiny-btn {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 8px; padding: 4px 9px; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none;
+  }
+  .tiny-btn.accent { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: var(--accent-soft); }
+  .vm-search {
+    width: 100%; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 10px; padding: 7px 10px; font-size: 13.5px; font-family: inherit;
+  }
+  .vm-list { padding: 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; }
+  .vm-empty { text-align: center; color: var(--muted); font-size: 13.5px; padding: 26px 10px; }
+  .vm-item {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .vm-item.mastered { opacity: .72; }
+  .vm-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .vm-word { font-size: 15.5px; font-weight: 700; color: var(--accent); }
+  .vm-src {
+    font-size: 11px; color: var(--accent); background: var(--card); border: 1px solid var(--line);
+    border-radius: 999px; padding: 2px 8px; text-decoration: none;
+  }
+  .vm-zh { font-size: 13.5px; color: var(--ink); line-height: 1.5; cursor: pointer; }
+  .vm-zh.masked { background: var(--line); color: transparent; border-radius: 6px; position: relative; min-height: 22px; user-select: none; }
+  .vm-zh.masked::after { content: '点此揭晓释义'; color: var(--muted); position: absolute; left: 8px; top: 2px; font-size: 11.5px; }
+  .vm-ex { font-size: 12px; color: var(--muted); font-style: italic; line-height: 1.45; }
+  .vm-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
 </style>
 </head>
 <body>
@@ -95,9 +143,10 @@
   <div class="hero">
     <div>
       <h1>运动康复英语精听台</h1>
-      <p class="lead">Squat University · E3 Rehab · Physiotutors · v5</p>
+      <p class="lead">Squat University · E3 Rehab · Physiotutors · v6</p>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+      <button class="btn" id="openVocabBtn">📚 生词本(0)</button>
       <button class="btn" id="refreshAppBtn" title="清除旧版缓存并拉取最新页面">🔄 更新</button>
       <button class="btn primary" id="cacheAllBtn">⬇ 全部离线缓存</button>
     </div>
@@ -118,12 +167,39 @@
 </div>
 <div class="toast" id="toast"></div>
 
+<div class="vocab-backdrop" id="vocabModal">
+  <div class="vocab-modal">
+    <div class="vm-head">
+      <h3 id="vmTitle">📚 我的生词本</h3>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="tiny-btn accent" id="vmCopyMdBtn">📋 复制 Markdown</button>
+        <button type="button" class="tiny-btn" id="vmCloseBtn">关闭</button>
+      </div>
+    </div>
+    <div class="vm-bar">
+      <div class="vm-tabs" id="vmTabs">
+        <button type="button" class="tiny-btn accent" data-vtab="review">待复习</button>
+        <button type="button" class="tiny-btn" data-vtab="all">全部</button>
+        <button type="button" class="tiny-btn" data-vtab="mastered">已掌握</button>
+        <button type="button" class="tiny-btn" id="vmQuizBtn" style="margin-left:auto">🙈 遮中文自测</button>
+      </div>
+      <input class="vm-search" id="vmSearch" type="search" placeholder="搜索英文单词、中文释义或例句...">
+    </div>
+    <div class="vm-list" id="vmList"></div>
+  </div>
+</div>
+
 <script>
-const CATALOG = [{"slug": "XXPjr1rx3EM", "id": "XXPjr1rx3EM", "title": "The BEST Way To Fix Shoulder Pain?😳", "title_zh": "解决肩痛的最佳方法？（倒置壶铃过顶稳定性评估与康复）", "author": "Squat University", "category": "肩部", "duration": 58.86, "count": 12, "glossary_count": 14, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a", "clips/s12.m4a"], "cache_bytes": 1666720, "has_video": true}, {"slug": "r87GDB7XcZw", "id": "r87GDB7XcZw", "title": "Your Sprained Ankle Isn’t Healing (How to Fix!)", "title_zh": "陈旧性踝扭伤总好不了？距骨松动 + 胫骨旋转康复流程", "author": "Squat University", "category": "踝关节", "duration": 56.56, "count": 11, "glossary_count": 8, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a"], "cache_bytes": 1555466, "has_video": true}, {"slug": "WbHzg3oFIsM", "id": "WbHzg3oFIsM", "title": "Why Your Knees Cave In During Squats (And How to Fix It Forever)", "title_zh": "深蹲膝盖内扣/外展多少才算正常？足底弹力带稳定性自测法", "author": "Squat University", "category": "膝关节", "duration": 51.92, "count": 13, "glossary_count": 6, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a", "clips/s12.m4a", "clips/s13.m4a"], "cache_bytes": 1485439, "has_video": true}, {"slug": "QWvZ6z1m7Mo", "id": "QWvZ6z1m7Mo", "title": "Hidden Muscle For Healthy Shoulders!😳", "title_zh": "肩部健康的隐藏关键肌——前锯肌（防翼状肩胛的泡沫轴靠墙推滑训练）", "author": "Squat University", "category": "肩部", "duration": 55.36, "count": 13, "glossary_count": 6, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a", "clips/s12.m4a", "clips/s13.m4a"], "cache_bytes": 1559129, "has_video": true}, {"slug": "2dTVEsvBdJs", "id": "2dTVEsvBdJs", "title": "The SECRET to Instant Sciatica Relief at Home!", "title_zh": "梨状肌综合征与坐骨神经放射痛：先测神经张力与髋内旋，区分“过短”还是“拉长”", "author": "Squat University", "category": "腰背与髋部", "duration": 60.23, "count": 14, "glossary_count": 9, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a", "clips/s12.m4a", "clips/s13.m4a", "clips/s14.m4a"], "cache_bytes": 1692885, "has_video": true}, {"slug": "XRVchmOKry8", "id": "XRVchmOKry8", "title": "The SECRET to a Strong & Pain Free Neck!😳", "title_zh": "颈痛未必是颈椎受伤！肩胛骨偏位如何牵连颈部 + 弹力带回缩复位练习", "author": "Squat University", "category": "颈部与肩胛", "duration": 58.05, "count": 12, "glossary_count": 7, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a", "clips/s12.m4a"], "cache_bytes": 1630082, "has_video": true}, {"slug": "HjaHkqdaHkA", "id": "HjaHkqdaHkA", "title": "Hip Mobility SECRETS For Longevity!🤫", "title_zh": "90/90 髋关节活动做不好未必是“太紧”！可能是髋部稳定性不足（蚌式→侧桥→单腿点地蹲）", "author": "Squat University", "category": "腰背与髋部", "duration": 68.68, "count": 14, "glossary_count": 9, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a", "clips/s12.m4a", "clips/s13.m4a", "clips/s14.m4a"], "cache_bytes": 2010955, "has_video": true}, {"slug": "ZDXbIILdoQw", "id": "ZDXbIILdoQw", "title": "The SCARY TRUTH About Back Pain Advice!", "title_zh": "腰椎间盘伤病就一定要手术吗？深蹲重心偏移、双侧髋旋转不对称与 McGill Big 3", "author": "Squat University", "category": "腰背与髋部", "duration": 52.69, "count": 11, "glossary_count": 8, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a"], "cache_bytes": 1552022, "has_video": true}, {"slug": "T8SSIlBzVZs", "id": "T8SSIlBzVZs", "title": "Leg Extension Isometrics For ACL Rehab", "title_zh": "ACL 术后康复：屈膝 60°–90° 坐姿伸膝等长训练（零韧带应变）", "author": "E3 Rehab", "category": "膝关节", "duration": 61.63, "count": 11, "glossary_count": 10, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a"], "cache_bytes": 1805644, "has_video": true}, {"slug": "0W-Gxcq6W3E", "id": "0W-Gxcq6W3E", "title": "Do You NEED Surgery for an Achilles Tendon Rupture?", "title_zh": "跟腱断裂一定要做手术吗？2022 多中心 RCT 与 1.5 万人荟萃分析循证对比", "author": "E3 Rehab", "category": "肌腱与循证", "duration": 108.37, "count": 12, "glossary_count": 11, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a", "clips/s12.m4a"], "cache_bytes": 3107094, "has_video": true}, {"slug": "LKzDNkfGyAQ", "id": "LKzDNkfGyAQ", "title": "Should You Get A PRP Injection For Tendon Pain?", "title_zh": "肌腱痛要不要打 PRP 富血小板血浆？多项随机试验与 Cochrane 综述循证", "author": "E3 Rehab", "category": "肌腱与循证", "duration": 74.54, "count": 11, "glossary_count": 9, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a"], "cache_bytes": 2169175, "has_video": false}, {"slug": "-RiJYAJmA48", "id": "-RiJYAJmA48", "title": "Isometrics For Patellar Tendinopathy", "title_zh": "髌腱病（跳跃膝）等长训练指南：5 个渐进动作 + 2 套循证负荷处方", "author": "E3 Rehab", "category": "肌腱与循证", "duration": 97.9, "count": 20, "glossary_count": 8, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a", "clips/s12.m4a", "clips/s13.m4a", "clips/s14.m4a", "clips/s15.m4a", "clips/s16.m4a", "clips/s17.m4a", "clips/s18.m4a", "clips/s19.m4a", "clips/s20.m4a"], "cache_bytes": 2784967, "has_video": true}, {"slug": "GB2uw4Ql1Co", "id": "GB2uw4Ql1Co", "title": "Patellar tendinopathy: why scans mislead (Ebonie Rio)", "title_zh": "肌腱病权威 Ebonie Rio：为什么 MRI/超声影像常常误导髌腱病诊断？", "author": "Physiotutors", "category": "肌腱与循证", "duration": 84.59, "count": 13, "glossary_count": 6, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a", "clips/s12.m4a", "clips/s13.m4a"], "cache_bytes": 2426515, "has_video": false}, {"slug": "_PMHF6h-d0w", "id": "_PMHF6h-d0w", "title": "The Problem With Bosu Ball Squats", "title_zh": "波速球深蹲的生物力学误区：为什么稳定地面负重比“踩球”更练稳定肌？", "author": "E3 Rehab", "category": "负荷管理与下肢", "duration": 52.34, "count": 9, "glossary_count": 6, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a"], "cache_bytes": 1514612, "has_video": true}, {"slug": "GLpjNTlLFA0", "id": "GLpjNTlLFA0", "title": "Does proprioceptive training really prevent ankle sprains?", "title_zh": "本体感觉训练真能预防崴脚吗？15 项随机试验 Meta 分析速览", "author": "Physiotutors", "category": "踝关节", "duration": 24.59, "count": 6, "glossary_count": 4, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a"], "cache_bytes": 720758, "has_video": true}, {"slug": "aFQLvojH1rQ", "id": "aFQLvojH1rQ", "title": "The Problem With Posture Exercises", "title_zh": "姿势矫正训练的误区：你缺的可能不是体态动作，而是日常活动量", "author": "E3 Rehab", "category": "脊柱与姿势", "duration": 53.5, "count": 8, "glossary_count": 11, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a"], "cache_bytes": 1556097, "has_video": true}, {"slug": "KymqL-idWXw", "id": "KymqL-idWXw", "title": "Back, Hip, or Knee Pain? Try Split Squats!", "title_zh": "腰、髋、膝痛怎么继续练下肢？负荷管理 + 分腿蹲精准调负荷", "author": "E3 Rehab", "category": "负荷管理与下肢", "duration": 103.84, "count": 18, "glossary_count": 15, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a", "clips/s12.m4a", "clips/s13.m4a", "clips/s14.m4a", "clips/s15.m4a", "clips/s16.m4a", "clips/s17.m4a", "clips/s18.m4a"], "cache_bytes": 2944945, "has_video": true}];
-const CACHE_NAME = 'rehab-listen-pwa-v5';
+const CATALOG = [{"slug": "XXPjr1rx3EM", "id": "XXPjr1rx3EM", "title": "The BEST Way To Fix Shoulder Pain?😳", "title_zh": "解决肩痛的最佳方法？（倒置壶铃过顶稳定性评估与康复）", "author": "Squat University", "category": "肩部", "duration": 58.86, "count": 12, "glossary_count": 14, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a", "clips/s12.m4a"], "cache_bytes": 1694412, "has_video": true}, {"slug": "r87GDB7XcZw", "id": "r87GDB7XcZw", "title": "Your Sprained Ankle Isn’t Healing (How to Fix!)", "title_zh": "陈旧性踝扭伤总好不了？距骨松动 + 胫骨旋转康复流程", "author": "Squat University", "category": "踝关节", "duration": 56.56, "count": 11, "glossary_count": 8, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a"], "cache_bytes": 1583158, "has_video": true}, {"slug": "WbHzg3oFIsM", "id": "WbHzg3oFIsM", "title": "Why Your Knees Cave In During Squats (And How to Fix It Forever)", "title_zh": "深蹲膝盖内扣/外展多少才算正常？足底弹力带稳定性自测法", "author": "Squat University", "category": "膝关节", "duration": 51.92, "count": 13, "glossary_count": 6, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a", "clips/s12.m4a", "clips/s13.m4a"], "cache_bytes": 1513131, "has_video": true}, {"slug": "QWvZ6z1m7Mo", "id": "QWvZ6z1m7Mo", "title": "Hidden Muscle For Healthy Shoulders!😳", "title_zh": "肩部健康的隐藏关键肌——前锯肌（防翼状肩胛的泡沫轴靠墙推滑训练）", "author": "Squat University", "category": "肩部", "duration": 55.36, "count": 13, "glossary_count": 6, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a", "clips/s12.m4a", "clips/s13.m4a"], "cache_bytes": 1586821, "has_video": true}, {"slug": "2dTVEsvBdJs", "id": "2dTVEsvBdJs", "title": "The SECRET to Instant Sciatica Relief at Home!", "title_zh": "梨状肌综合征与坐骨神经放射痛：先测神经张力与髋内旋，区分“过短”还是“拉长”", "author": "Squat University", "category": "腰背与髋部", "duration": 60.23, "count": 14, "glossary_count": 9, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a", "clips/s12.m4a", "clips/s13.m4a", "clips/s14.m4a"], "cache_bytes": 1720577, "has_video": true}, {"slug": "XRVchmOKry8", "id": "XRVchmOKry8", "title": "The SECRET to a Strong & Pain Free Neck!😳", "title_zh": "颈痛未必是颈椎受伤！肩胛骨偏位如何牵连颈部 + 弹力带回缩复位练习", "author": "Squat University", "category": "颈部与肩胛", "duration": 58.05, "count": 12, "glossary_count": 7, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a", "clips/s12.m4a"], "cache_bytes": 1657774, "has_video": true}, {"slug": "HjaHkqdaHkA", "id": "HjaHkqdaHkA", "title": "Hip Mobility SECRETS For Longevity!🤫", "title_zh": "90/90 髋关节活动做不好未必是“太紧”！可能是髋部稳定性不足（蚌式→侧桥→单腿点地蹲）", "author": "Squat University", "category": "腰背与髋部", "duration": 68.68, "count": 14, "glossary_count": 9, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a", "clips/s12.m4a", "clips/s13.m4a", "clips/s14.m4a"], "cache_bytes": 2038647, "has_video": true}, {"slug": "ZDXbIILdoQw", "id": "ZDXbIILdoQw", "title": "The SCARY TRUTH About Back Pain Advice!", "title_zh": "腰椎间盘伤病就一定要手术吗？深蹲重心偏移、双侧髋旋转不对称与 McGill Big 3", "author": "Squat University", "category": "腰背与髋部", "duration": 52.69, "count": 11, "glossary_count": 8, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a"], "cache_bytes": 1579714, "has_video": true}, {"slug": "T8SSIlBzVZs", "id": "T8SSIlBzVZs", "title": "Leg Extension Isometrics For ACL Rehab", "title_zh": "ACL 术后康复：屈膝 60°–90° 坐姿伸膝等长训练（零韧带应变）", "author": "E3 Rehab", "category": "膝关节", "duration": 61.63, "count": 11, "glossary_count": 10, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a"], "cache_bytes": 1833336, "has_video": true}, {"slug": "0W-Gxcq6W3E", "id": "0W-Gxcq6W3E", "title": "Do You NEED Surgery for an Achilles Tendon Rupture?", "title_zh": "跟腱断裂一定要做手术吗？2022 多中心 RCT 与 1.5 万人荟萃分析循证对比", "author": "E3 Rehab", "category": "肌腱与循证", "duration": 108.37, "count": 12, "glossary_count": 11, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a", "clips/s12.m4a"], "cache_bytes": 3134786, "has_video": true}, {"slug": "LKzDNkfGyAQ", "id": "LKzDNkfGyAQ", "title": "Should You Get A PRP Injection For Tendon Pain?", "title_zh": "肌腱痛要不要打 PRP 富血小板血浆？多项随机试验与 Cochrane 综述循证", "author": "E3 Rehab", "category": "肌腱与循证", "duration": 74.54, "count": 11, "glossary_count": 9, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a"], "cache_bytes": 2196867, "has_video": false}, {"slug": "-RiJYAJmA48", "id": "-RiJYAJmA48", "title": "Isometrics For Patellar Tendinopathy", "title_zh": "髌腱病（跳跃膝）等长训练指南：5 个渐进动作 + 2 套循证负荷处方", "author": "E3 Rehab", "category": "肌腱与循证", "duration": 97.9, "count": 20, "glossary_count": 8, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a", "clips/s12.m4a", "clips/s13.m4a", "clips/s14.m4a", "clips/s15.m4a", "clips/s16.m4a", "clips/s17.m4a", "clips/s18.m4a", "clips/s19.m4a", "clips/s20.m4a"], "cache_bytes": 2812659, "has_video": true}, {"slug": "GB2uw4Ql1Co", "id": "GB2uw4Ql1Co", "title": "Patellar tendinopathy: why scans mislead (Ebonie Rio)", "title_zh": "肌腱病权威 Ebonie Rio：为什么 MRI/超声影像常常误导髌腱病诊断？", "author": "Physiotutors", "category": "肌腱与循证", "duration": 84.59, "count": 13, "glossary_count": 6, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a", "clips/s12.m4a", "clips/s13.m4a"], "cache_bytes": 2454207, "has_video": false}, {"slug": "_PMHF6h-d0w", "id": "_PMHF6h-d0w", "title": "The Problem With Bosu Ball Squats", "title_zh": "波速球深蹲的生物力学误区：为什么稳定地面负重比“踩球”更练稳定肌？", "author": "E3 Rehab", "category": "负荷管理与下肢", "duration": 52.34, "count": 9, "glossary_count": 6, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a"], "cache_bytes": 1542304, "has_video": true}, {"slug": "GLpjNTlLFA0", "id": "GLpjNTlLFA0", "title": "Does proprioceptive training really prevent ankle sprains?", "title_zh": "本体感觉训练真能预防崴脚吗？15 项随机试验 Meta 分析速览", "author": "Physiotutors", "category": "踝关节", "duration": 24.59, "count": 6, "glossary_count": 4, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a"], "cache_bytes": 748450, "has_video": true}, {"slug": "aFQLvojH1rQ", "id": "aFQLvojH1rQ", "title": "The Problem With Posture Exercises", "title_zh": "姿势矫正训练的误区：你缺的可能不是体态动作，而是日常活动量", "author": "E3 Rehab", "category": "脊柱与姿势", "duration": 53.5, "count": 8, "glossary_count": 11, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a"], "cache_bytes": 1583789, "has_video": true}, {"slug": "KymqL-idWXw", "id": "KymqL-idWXw", "title": "Back, Hip, or Knee Pain? Try Split Squats!", "title_zh": "腰、髋、膝痛怎么继续练下肢？负荷管理 + 分腿蹲精准调负荷", "author": "E3 Rehab", "category": "负荷管理与下肢", "duration": 103.84, "count": 18, "glossary_count": 15, "audio": "audio.m4a", "clips": ["clips/s01.m4a", "clips/s02.m4a", "clips/s03.m4a", "clips/s04.m4a", "clips/s05.m4a", "clips/s06.m4a", "clips/s07.m4a", "clips/s08.m4a", "clips/s09.m4a", "clips/s10.m4a", "clips/s11.m4a", "clips/s12.m4a", "clips/s13.m4a", "clips/s14.m4a", "clips/s15.m4a", "clips/s16.m4a", "clips/s17.m4a", "clips/s18.m4a"], "cache_bytes": 2972637, "has_video": true}];
+const CACHE_NAME = 'rehab-listen-pwa-v6';
+const VOCAB_KEY = 'rehab_vocab_book_v1';
 let activeFilter = '全部';
 const cachedSlugs = new Set();
 const cachedBytesBySlug = {};
+let vmTab = 'review';
+let vmQuiz = false;
+let vmSearch = '';
+let vmRevealed = {};
 
 function toast(msg) {
   const el = document.getElementById('toast');
@@ -144,7 +220,7 @@ document.getElementById('dismissTip').onclick = () => {
 };
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
-  navigator.serviceWorker.register('./sw.js?v=5').then(reg => {
+  navigator.serviceWorker.register('./sw.js?v=6').then(reg => {
     reg.update().catch(() => {});
   }).catch(() => {});
 }
@@ -355,7 +431,160 @@ document.getElementById('cacheAllBtn').addEventListener('click', async () => {
   toast(`已离线缓存 ${ok} 门课程，断网也能听！`);
 });
 
+function loadVocab() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(VOCAB_KEY) || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch { return []; }
+}
+
+function saveVocab(list) {
+  try { localStorage.setItem(VOCAB_KEY, JSON.stringify(list)); } catch {}
+}
+
+function speakWord(text) {
+  const t = String(text || '').trim();
+  if (!t) return;
+  if ('speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = 'en-US';
+      u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+      return;
+    } catch {}
+  }
+  toast('当前浏览器暂不支持语音朗读');
+}
+
+function updateVocabBtn() {
+  const n = loadVocab().length;
+  document.getElementById('openVocabBtn').textContent = `📚 生词本(${n})`;
+}
+
+function renderVocabModal() {
+  const all = loadVocab();
+  const q = vmSearch.trim().toLowerCase();
+  const filtered = all.filter(v => {
+    if (vmTab === 'review' && v.mastered) return false;
+    if (vmTab === 'mastered' && !v.mastered) return false;
+    if (q) {
+      const hay = `${v.word} ${v.zh || ''} ${v.note || ''} ${v.example || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById('vmTitle').textContent = `📚 我的生词本（共 ${all.length} 词）`;
+  document.getElementById('vmQuizBtn').textContent = vmQuiz ? '👁 显示中文' : '🙈 遮中文自测';
+  document.querySelectorAll('#vmTabs [data-vtab]').forEach(b => {
+    b.classList.toggle('accent', b.dataset.vtab === vmTab);
+  });
+
+  const listEl = document.getElementById('vmList');
+  if (!filtered.length) {
+    listEl.innerHTML = `<div class="vm-empty">${all.length === 0 ? '生词本还是空的～进入任意课程，在「听前生词预习」或句子里点击不认识的英文词即可一键收藏！' : '当前筛选下没有匹配的生词。'}</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(v => {
+    const key = String(v.word || '').toLowerCase();
+    const masked = vmQuiz && !vmRevealed[key];
+    const meaningText = [v.zh, v.note].filter(Boolean).join(' · ') || '（暂无中文笔记，可点下方「✏️ 备注」补充）';
+    const srcLink = v.lessonSlug
+      ? `<a class="vm-src" href="./lessons/${esc(v.lessonSlug)}/">📖 ${esc(v.lessonTitle || v.lessonSlug)} →</a>`
+      : '';
+    return `
+      <div class="vm-item ${v.mastered ? 'mastered' : ''}" data-vword="${esc(v.word)}">
+        <div class="vm-top">
+          <span class="vm-word">${esc(v.word)}</span>
+          ${srcLink}
+        </div>
+        <div class="vm-zh ${masked ? 'masked' : ''}" data-vm-act="reveal">${esc(meaningText)}</div>
+        ${v.example ? `<div class="vm-ex">“${esc(v.example)}”</div>` : ''}
+        <div class="vm-acts">
+          <button type="button" class="tiny-btn" data-vm-act="speak">🔊 朗读</button>
+          <button type="button" class="tiny-btn" data-vm-act="edit">✏️ 备注</button>
+          <button type="button" class="tiny-btn accent" data-vm-act="master">${v.mastered ? '↩ 重新复习' : '✓ 标为已掌握'}</button>
+          <button type="button" class="tiny-btn" data-vm-act="del">🗑 删除</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+document.getElementById('openVocabBtn').addEventListener('click', () => {
+  document.getElementById('vocabModal').classList.add('open');
+  renderVocabModal();
+});
+document.getElementById('vmCloseBtn').addEventListener('click', () => {
+  document.getElementById('vocabModal').classList.remove('open');
+});
+document.getElementById('vocabModal').addEventListener('click', e => {
+  if (e.target.id === 'vocabModal') e.currentTarget.classList.remove('open');
+});
+document.getElementById('vmTabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-vtab]'); if (!b) return;
+  vmTab = b.dataset.vtab;
+  renderVocabModal();
+});
+document.getElementById('vmQuizBtn').addEventListener('click', () => {
+  vmQuiz = !vmQuiz;
+  vmRevealed = {};
+  renderVocabModal();
+});
+document.getElementById('vmSearch').addEventListener('input', e => {
+  vmSearch = e.target.value;
+  renderVocabModal();
+});
+document.getElementById('vmList').addEventListener('click', e => {
+  const item = e.target.closest('.vm-item'); if (!item) return;
+  const word = item.dataset.vword;
+  const actEl = e.target.closest('[data-vm-act]'); if (!actEl) return;
+  const act = actEl.dataset.vmAct;
+  const key = word.toLowerCase();
+  if (act === 'speak') { speakWord(word); return; }
+  if (act === 'reveal' && vmQuiz) { vmRevealed[key] = !vmRevealed[key]; renderVocabModal(); return; }
+  if (act === 'master') {
+    const list = loadVocab();
+    const hit = list.find(v => String(v.word || '').toLowerCase() === key);
+    if (hit) { hit.mastered = !hit.mastered; saveVocab(list); renderVocabModal(); }
+    return;
+  }
+  if (act === 'del') {
+    saveVocab(loadVocab().filter(v => String(v.word || '').toLowerCase() !== key));
+    updateVocabBtn();
+    renderVocabModal();
+    toast(`已移除「${word}」`);
+    return;
+  }
+  if (act === 'edit') {
+    const list = loadVocab();
+    const hit = list.find(v => String(v.word || '').toLowerCase() === key);
+    if (!hit) return;
+    const val = prompt(`编辑「${word}」的中文释义 / 笔记：`, hit.zh || '');
+    if (val !== null) { hit.zh = val.trim(); saveVocab(list); renderVocabModal(); toast('已保存释义'); }
+  }
+});
+document.getElementById('vmCopyMdBtn').addEventListener('click', () => {
+  const all = loadVocab();
+  if (!all.length) { toast('生词本还是空的'); return; }
+  const md = [
+    '# 运动康复英语生词本',
+    '',
+    '| 英文 | 中文释义 / 笔记 | 原句例句 | 状态 |',
+    '| --- | --- | --- | --- |',
+    ...all.map(v => `| ${v.word} | ${[v.zh, v.note].filter(Boolean).join('；') || '-'} | ${v.example || '-'} | ${v.mastered ? '已掌握' : '待复习'} |`),
+  ].join('\n');
+  navigator.clipboard?.writeText(md).then(() => toast('已复制生词本 Markdown，可直接粘贴到 Obsidian！'))
+    .catch(() => toast('复制失败，请手动选中复制'));
+});
+
+window.addEventListener('pageshow', updateVocabBtn);
+
 render();
+updateVocabBtn();
 checkCached();
 </script>
 </body>

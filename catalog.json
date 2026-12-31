@@ -24,7 +24,7 @@
       "clips/s11.m4a",
       "clips/s12.m4a"
     ],
-    "cache_bytes": 1666720,
+    "cache_bytes": 1694412,
     "has_video": true
   },
   {
@@ -51,7 +51,7 @@
       "clips/s10.m4a",
       "clips/s11.m4a"
     ],
-    "cache_bytes": 1555466,
+    "cache_bytes": 1583158,
     "has_video": true
   },
   {
@@ -80,7 +80,7 @@
       "clips/s12.m4a",
       "clips/s13.m4a"
     ],
-    "cache_bytes": 1485439,
+    "cache_bytes": 1513131,
     "has_video": true
   },
   {
@@ -109,7 +109,7 @@
       "clips/s12.m4a",
       "clips/s13.m4a"
     ],
-    "cache_bytes": 1559129,
+    "cache_bytes": 1586821,
     "has_video": true
   },
   {
@@ -139,7 +139,7 @@
       "clips/s13.m4a",
       "clips/s14.m4a"
     ],
-    "cache_bytes": 1692885,
+    "cache_bytes": 1720577,
     "has_video": true
   },
   {
@@ -167,7 +167,7 @@
       "clips/s11.m4a",
       "clips/s12.m4a"
     ],
-    "cache_bytes": 1630082,
+    "cache_bytes": 1657774,
     "has_video": true
   },
   {
@@ -197,7 +197,7 @@
       "clips/s13.m4a",
       "clips/s14.m4a"
     ],
-    "cache_bytes": 2010955,
+    "cache_bytes": 2038647,
     "has_video": true
   },
   {
@@ -224,7 +224,7 @@
       "clips/s10.m4a",
       "clips/s11.m4a"
     ],
-    "cache_bytes": 1552022,
+    "cache_bytes": 1579714,
     "has_video": true
   },
   {
@@ -251,7 +251,7 @@
       "clips/s10.m4a",
       "clips/s11.m4a"
     ],
-    "cache_bytes": 1805644,
+    "cache_bytes": 1833336,
     "has_video": true
   },
   {
@@ -279,7 +279,7 @@
       "clips/s11.m4a",
       "clips/s12.m4a"
     ],
-    "cache_bytes": 3107094,
+    "cache_bytes": 3134786,
     "has_video": true
   },
   {
@@ -306,7 +306,7 @@
       "clips/s10.m4a",
       "clips/s11.m4a"
     ],
-    "cache_bytes": 2169175,
+    "cache_bytes": 2196867,
     "has_video": false
   },
   {
@@ -342,7 +342,7 @@
       "clips/s19.m4a",
       "clips/s20.m4a"
     ],
-    "cache_bytes": 2784967,
+    "cache_bytes": 2812659,
     "has_video": true
   },
   {
@@ -371,7 +371,7 @@
       "clips/s12.m4a",
       "clips/s13.m4a"
     ],
-    "cache_bytes": 2426515,
+    "cache_bytes": 2454207,
     "has_video": false
   },
   {
@@ -396,7 +396,7 @@
       "clips/s08.m4a",
       "clips/s09.m4a"
     ],
-    "cache_bytes": 1514612,
+    "cache_bytes": 1542304,
     "has_video": true
   },
   {
@@ -418,7 +418,7 @@
       "clips/s05.m4a",
       "clips/s06.m4a"
     ],
-    "cache_bytes": 720758,
+    "cache_bytes": 748450,
     "has_video": true
   },
   {
@@ -442,7 +442,7 @@
       "clips/s07.m4a",
       "clips/s08.m4a"
     ],
-    "cache_bytes": 1556097,
+    "cache_bytes": 1583789,
     "has_video": true
   },
   {
@@ -476,7 +476,7 @@
       "clips/s17.m4a",
       "clips/s18.m4a"
     ],
-    "cache_bytes": 2944945,
+    "cache_bytes": 2972637,
     "has_video": true
   }
 ]

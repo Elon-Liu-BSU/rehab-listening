@@ -145,6 +145,9 @@
     background: var(--term-bg); color: var(--term-ink); padding: 1px 4px;
     border-radius: 5px; font-weight: 600;
   }
+  .word.saved-word {
+    box-shadow: inset 0 -2px 0 var(--warn);
+  }
 
   .sent-tools {
     display: none; margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--line);
@@ -168,6 +171,40 @@
   .dict-ok { color: var(--ok); font-weight: 600; }
   .dict-miss { color: #ef4444; text-decoration: underline wavy; font-weight: 600; }
 
+  .pre-vocab {
+    margin-bottom: 12px; background: var(--card); border: 1.5px solid color-mix(in srgb, var(--accent) 32%, var(--line));
+    border-radius: 14px; padding: 11px 13px; box-shadow: var(--shadow);
+  }
+  .pre-vocab summary {
+    font-weight: 700; font-size: 14px; cursor: pointer; list-style: none;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .pre-vocab summary::-webkit-details-marker { display: none; }
+  .pv-right { display: inline-flex; align-items: center; gap: 6px; }
+  .pv-hint { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .pv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 10px; }
+  .pv-card {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 11px; padding: 9px 10px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .pv-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .pv-word { font-weight: 700; font-size: 14px; color: var(--accent); word-break: break-word; }
+  .pv-acts { display: flex; gap: 4px; flex-shrink: 0; }
+  .pv-btn {
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 7px; padding: 2px 7px; font-size: 11.5px; font-weight: 600; cursor: pointer;
+  }
+  .pv-btn.starred { background: var(--term-bg); color: var(--term-ink); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
+  .pv-zh { font-size: 13px; color: var(--ink); line-height: 1.45; cursor: pointer; }
+  .pv-zh.masked {
+    background: var(--line); color: transparent; border-radius: 6px; user-select: none;
+    position: relative; min-height: 20px;
+  }
+  .pv-zh.masked::after {
+    content: '点此查看中文释义'; color: var(--muted); position: absolute; left: 8px; top: 1px; font-size: 11.5px;
+  }
+  .pv-note { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+
   .knowledge {
     margin-top: 16px; background: var(--card); border: 1px solid var(--line);
     border-radius: 16px; padding: 14px; box-shadow: var(--shadow);
@@ -176,6 +213,7 @@
   .knowledge ul { margin: 10px 0 12px; padding-left: 18px; line-height: 1.65; font-size: 14px; }
   .gloss-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; margin-top: 8px; }
   .gloss-item { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+  .gloss-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .gloss-en { font-weight: 700; color: var(--accent); }
   .gloss-zh { color: var(--ink); margin-top: 2px; }
   .gloss-note { color: var(--muted); font-size: 12px; margin-top: 2px; }
@@ -189,9 +227,21 @@
     box-shadow: 0 -4px 18px rgba(0, 0, 0, .07);
   }
   .dock-inner { max-width: 760px; margin: 0 auto; }
-  .prog-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); margin-bottom: 6px; }
-  .prog-bar { flex: 1; height: 5px; border-radius: 999px; background: var(--line); overflow: hidden; cursor: pointer; }
-  .prog-fill { height: 100%; width: 0%; background: var(--accent); transition: width .06s linear; }
+  .prog-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .prog-bar {
+    flex: 1; height: 24px; position: relative; display: flex; align-items: center;
+    cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  .prog-track { position: relative; width: 100%; height: 6px; border-radius: 999px; background: var(--line); }
+  .prog-fill { height: 100%; width: 0%; border-radius: 999px; background: var(--accent); }
+  .prog-thumb {
+    position: absolute; top: 50%; left: 0%; width: 16px; height: 16px; border-radius: 50%;
+    background: var(--accent); border: 2.5px solid var(--card);
+    box-shadow: 0 1px 4px rgba(0,0,0,.28); transform: translate(-50%, -50%);
+    transition: transform .1s; pointer-events: none;
+  }
+  .prog-bar.scrubbing .prog-thumb { transform: translate(-50%, -50%) scale(1.25); }
+  #timeReadout { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink); font-weight: 600; }
   .ctrl-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
   .speed-row { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
   .speed-row::-webkit-scrollbar { display: none; }
@@ -227,14 +277,62 @@
     width: 100%; max-width: 520px; background: var(--card); border-radius: 18px;
     padding: 16px; border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.22);
   }
-  .popup h3 { margin: 0 0 6px; font-size: 18px; }
-  .popup .p-body { font-size: 14px; line-height: 1.6; color: var(--ink); margin-bottom: 12px; }
+  .popup h3 { margin: 0; font-size: 18px; }
+  .pop-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .pop-head-acts { display: flex; gap: 6px; align-items: center; }
+  .pop-note-input {
+    width: 100%; border: 1px solid var(--line); background: var(--bg); color: var(--ink);
+    border-radius: 10px; padding: 8px 10px; font-size: 13.5px; font-family: inherit; margin-bottom: 11px;
+  }
+  .popup .p-body { font-size: 14px; line-height: 1.6; color: var(--ink); margin-bottom: 10px; }
   .popup .p-links { display: flex; flex-wrap: wrap; gap: 8px; }
   .popup a, .popup button {
     padding: 7px 12px; border-radius: 10px; font-size: 13px; font-weight: 600;
     border: 1px solid var(--line); background: var(--bg); color: var(--ink); text-decoration: none; cursor: pointer;
   }
+  .popup button.star-save-btn { background: var(--accent-soft); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+  .popup button.star-save-btn.saved { background: var(--term-bg); color: var(--term-ink); border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); }
   .popup button.close-btn { margin-left: auto; background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .vocab-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 80;
+    display: none; align-items: flex-end; justify-content: center; padding: 12px;
+  }
+  .vocab-backdrop.open { display: flex; }
+  .vocab-modal {
+    width: 100%; max-width: 680px; max-height: 85vh; display: flex; flex-direction: column;
+    background: var(--card); border-radius: 18px; border: 1px solid var(--line);
+    box-shadow: 0 12px 36px rgba(0,0,0,.28); overflow: hidden;
+  }
+  .vm-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 13px 15px; border-bottom: 1px solid var(--line);
+  }
+  .vm-head h3 { margin: 0; font-size: 16.5px; }
+  .vm-bar {
+    padding: 10px 14px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px;
+    background: var(--bg);
+  }
+  .vm-tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .vm-search {
+    width: 100%; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 10px; padding: 7px 10px; font-size: 13.5px; font-family: inherit;
+  }
+  .vm-list { padding: 12px 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; }
+  .vm-empty { text-align: center; color: var(--muted); font-size: 13.5px; padding: 26px 10px; }
+  .vm-item {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .vm-item.mastered { opacity: .72; }
+  .vm-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+  .vm-word { font-size: 15.5px; font-weight: 700; color: var(--accent); }
+  .vm-src { font-size: 11px; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; }
+  .vm-zh { font-size: 13.5px; color: var(--ink); line-height: 1.5; cursor: pointer; }
+  .vm-zh.masked { background: var(--line); color: transparent; border-radius: 6px; position: relative; min-height: 22px; user-select: none; }
+  .vm-zh.masked::after { content: '点此揭晓释义'; color: var(--muted); position: absolute; left: 8px; top: 2px; font-size: 11.5px; }
+  .vm-ex { font-size: 12px; color: var(--muted); font-style: italic; line-height: 1.45; }
+  .vm-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
 </style>
 </head>
 <body>
@@ -247,6 +345,7 @@
     </div>
     <div class="top-btns">
       <button class="pill-btn" id="videoToggleBtn" style="display:none">看动作视频</button>
+      <button class="pill-btn" id="vocabBookBtn">📚 生词本(0)</button>
       <button class="pill-btn" id="starFilterBtn">☆ 收藏(0)</button>
     </div>
   </div>
@@ -288,6 +387,17 @@
     </select>
   </div>
 
+  <details class="pre-vocab" id="preVocabBox" style="display:none">
+    <summary>
+      <span id="preVocabTitle">📖 听前生词预习</span>
+      <span class="pv-right">
+        <button type="button" class="tiny-btn" id="pvQuizBtn">🙈 遮中文自测</button>
+        <span class="pv-hint">展开先认词再盲听 ▾</span>
+      </span>
+    </summary>
+    <div class="pv-grid" id="preVocabGrid"></div>
+  </details>
+
   <div class="sent-list" id="sentList"></div>
 
   <details class="knowledge" id="knowledgeBox" style="display:none">
@@ -306,7 +416,13 @@
   <div class="dock-inner">
     <div class="prog-row">
       <span id="curLabel">第 1 / 1 句</span>
-      <div class="prog-bar" id="progBar"><div class="prog-fill" id="progFill"></div></div>
+      <div class="prog-bar" id="progBar" role="slider" aria-label="句内进度条">
+        <div class="prog-track">
+          <div class="prog-fill" id="progFill"></div>
+          <div class="prog-thumb" id="progThumb"></div>
+        </div>
+      </div>
+      <span id="timeReadout">0.0s / 0.0s</span>
       <span id="loopStatus">就绪</span>
     </div>
     <div class="ctrl-row">
@@ -333,21 +449,53 @@
 
 <div class="popup-backdrop" id="popupBackdrop">
   <div class="popup">
-    <h3 id="popWord"></h3>
+    <div class="pop-head">
+      <h3 id="popWord"></h3>
+      <div class="pop-head-acts">
+        <button type="button" id="popSpeakBtn">🔊 朗读</button>
+        <button type="button" class="star-save-btn" id="popStarBtn">☆ 收藏到生词本</button>
+      </div>
+    </div>
     <div class="p-body" id="popBody"></div>
+    <input class="pop-note-input" id="popNoteInput" type="text" placeholder="可选：补充或修改中文释义/个人记忆笔记...">
     <div class="p-links" id="popLinks"></div>
   </div>
 </div>
 
+<div class="vocab-backdrop" id="vocabModal">
+  <div class="vocab-modal">
+    <div class="vm-head">
+      <h3 id="vmTitle">📚 我的生词本</h3>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="tiny-btn accent" id="vmCopyMdBtn">📋 复制 Markdown</button>
+        <button type="button" class="tiny-btn" id="vmCloseBtn">关闭</button>
+      </div>
+    </div>
+    <div class="vm-bar">
+      <div class="vm-tabs" id="vmTabs">
+        <button type="button" class="tiny-btn accent" data-vtab="review">待复习</button>
+        <button type="button" class="tiny-btn" data-vtab="all">全部</button>
+        <button type="button" class="tiny-btn" data-vtab="mastered">已掌握</button>
+        <button type="button" class="tiny-btn" data-vtab="lesson">本课</button>
+        <button type="button" class="tiny-btn" id="vmQuizBtn" style="margin-left:auto">🙈 遮中文自测</button>
+      </div>
+      <input class="vm-search" id="vmSearch" type="search" placeholder="搜索英文单词、中文释义或例句...">
+    </div>
+    <div class="vm-list" id="vmList"></div>
+  </div>
+</div>
+
 <script>
-const LESSON = {"meta": {"id": "ZDXbIILdoQw", "title": "The SCARY TRUTH About Back Pain Advice!", "title_zh": "腰椎间盘伤病就一定要手术吗？深蹲重心偏移、双侧髋旋转不对称与 McGill Big 3", "author": "Squat University", "category": "腰背与髋部", "order": 8, "source_url": "https://www.youtube.com/watch?v=ZDXbIILdoQw", "duration": 52.69, "has_video": true}, "takeaways": ["不要仅凭 MRI 就急着手术或放弃运动：尽管现代脊柱人工椎间盘置换/稳定手术技术先进，但绝大多数腰痛人群通过针对「动作根因（movement root cause）」的规范康复可以完全避免手术。", "腰痛必查髋关节（During a back pain evaluation, you always assess the hips）：深蹲时身体明显向右偏移，往往源于双侧髋内外旋存在严重不对称（big imbalances in internal & external rotation）。", "分侧调理 + 核心稳定闭环：左侧做髋关节松动（joint mob）、右侧做开髋练习（hip opener）恢复对称，再用脊柱生物力学泰斗 Stuart McGill 的「麦吉尔核心三大项（McGill Big 3）」建立躯干刚性，深蹲立刻对称无痛，数月后无痛刷新高翻（clean）个人记录！"], "glossary": [{"term": "spinal disc", "zh": "椎间盘", "note": "脊柱椎体之间的纤维软骨缓冲结构，磨损/膨出在 MRI 上很常见但未必需要手术。"}, {"term": "Olympic lifts", "zh": "奥林匹克举重动作（抓举 snatch 与挺举 clean & jerk）", "note": "高爆发力全身复合动作，许多医生见片子就“一刀切”禁止。"}, {"term": "spine stabilization surgery", "zh": "脊柱稳定手术（如融合术或人工椎间盘置换）", "note": "应作为规范保守康复无效或出现红旗神经症状后的最终选择。"}, {"term": "movement root cause", "zh": "动作层面的根本诱因", "note": "比如深蹲重心偏移（hip shift）、双髋活动度不对称导致腰椎单侧过载。"}, {"term": "imbalances", "zh": "不对称 / 失衡", "note": "左右髋关节内旋与外旋（internal & external rotation）差距过大易引发深蹲偏移。"}, {"term": "joint mob", "zh": "关节松动术（joint mobilization 简称）", "note": "康复教练口语常用缩写 mob = mobilization。"}, {"term": "McGill Big 3", "zh": "麦吉尔核心三大项（卷腹、侧桥、鸟狗式）", "note": "脊柱生物力学权威 Dr. Stuart McGill 提出的经典低负荷脊柱稳定性训练组合。"}, {"term": "clean", "zh": "高翻 / 翻站（举重核心动作）", "note": "all-time PR clean = 个人历史最佳高翻成绩。"}], "sentences": [{"id": 1, "start": 0.0, "end": 4.98, "en": "Did you know a worn spinal disc can be swapped for an artificial one?", "zh": "你知道磨损的椎间盘可以换成人工椎间盘吗？", "note": "swapped for = 被替换成；artificial = 人工的。", "clip": "./clips/s01.m4a"}, {"id": 2, "start": 5.34, "end": 6.59, "en": "This is my patient Sean.", "zh": "这是我的患者肖恩。", "note": "病例引入。", "clip": "./clips/s02.m4a"}, {"id": 3, "start": 6.64, "end": 9.52, "en": "A few years ago he suffered a really bad back injury when lifting.", "zh": "几年前他在力量训练时遭遇了非常严重的腰背损伤。", "note": "suffer a bad back injury = 遭受严重腰背伤。", "clip": "./clips/s03.m4a"}, {"id": 4, "start": 9.64, "end": 16.52, "en": "After looking at the MRI results, doctors told him to never do the Olympic lifts again and to consider spine stabilization surgery.", "zh": "看过核磁共振（MRI）结果后，医生告诉他永远别再做举重动作，并考虑做脊柱稳定手术。", "note": "MRI results = 核磁共振影像报告。", "clip": "./clips/s04.m4a"}, {"id": 5, "start": 16.74, "end": 26.96, "en": "But even though spine surgery technology has made some amazing advancements, a large majority of people can completely avoid it given proper rehabilitation that addresses the movement root cause of injury.", "zh": "但尽管脊柱外科技术取得了惊人进步，只要接受针对受伤动作根因的恰当康复，绝大多数人其实完全可以避免手术。", "note": "核心长句精听：given proper rehabilitation = 只要有恰当康复；address the root cause = 解决根因。", "clip": "./clips/s05.m4a"}, {"id": 6, "start": 26.96, "end": 32.7, "en": "For example, I noticed he shifted to the right during his squat, and even the weight of the barbell on his back created pain.", "zh": "比如，我注意到他深蹲时身体明显向右偏移，甚至仅仅把杠铃扛在背上就会引发疼痛。", "note": "shifted to the right = 重心向右偏移（hip shift）。", "clip": "./clips/s06.m4a"}, {"id": 7, "start": 32.94, "end": 36.02, "en": "And during a back pain evaluation, you always assess the hips.", "zh": "而在做腰痛评估时，你永远都要同时检查髋关节。", "note": "临床铁律金句！", "clip": "./clips/s07.m4a"}, {"id": 8, "start": 36.38, "end": 40.18, "en": "I found he had big imbalances in both internal and external rotation.", "zh": "我发现他的髋内旋和髋外旋存在明显的左右失衡。", "note": "internal and external rotation = 内旋与外旋。", "clip": "./clips/s08.m4a"}, {"id": 9, "start": 40.44, "end": 43.68, "en": "So he did a joint mob for his left hip and a hip opener for his right.", "zh": "于是他给左髋做了关节松动，给右髋做了开髋练习。", "note": "口语缩写：joint mob = joint mobilization（关节松动）；hip opener = 开髋动作。", "clip": "./clips/s09.m4a"}, {"id": 10, "start": 43.72, "end": 48.68, "en": "And after stabilizing his spine with the McGill Big 3, his barbell squat was now even without pain.", "zh": "在用麦吉尔核心三大项（McGill Big 3）稳定住脊柱后，他的杠铃深蹲立刻变得左右对称且毫无疼痛。", "note": "必记专业名词：McGill Big 3（卷腹 Curl-up / 侧桥 Side Plank / 鸟狗式 Bird Dog）；even = 对称平稳的。", "clip": "./clips/s10.m4a"}, {"id": 11, "start": 48.96, "end": 52.58, "en": "And he hit an all-time PR clean a few months later, completely pain free.", "zh": "几个月后，他在完全无痛的状态下刷新了个人历史最佳高翻记录。", "note": "all-time PR = 历史最高个人纪录。", "clip": "./clips/s11.m4a"}], "audioSrc": "./audio.m4a", "videoSrc": "./video.mp4", "homeUrl": "../../", "mode": "pwa"};
+const LESSON = {"meta": {"id": "ZDXbIILdoQw", "title": "The SCARY TRUTH About Back Pain Advice!", "title_zh": "腰椎间盘伤病就一定要手术吗？深蹲重心偏移、双侧髋旋转不对称与 McGill Big 3", "author": "Squat University", "category": "腰背与髋部", "order": 8, "source_url": "https://www.youtube.com/watch?v=ZDXbIILdoQw", "duration": 52.69, "has_video": true}, "takeaways": ["不要仅凭 MRI 就急着手术或放弃运动：尽管现代脊柱人工椎间盘置换/稳定手术技术先进，但绝大多数腰痛人群通过针对「动作根因（movement root cause）」的规范康复可以完全避免手术。", "腰痛必查髋关节（During a back pain evaluation, you always assess the hips）：深蹲时身体明显向右偏移，往往源于双侧髋内外旋存在严重不对称（big imbalances in internal & external rotation）。", "分侧调理 + 核心稳定闭环：左侧做髋关节松动（joint mob）、右侧做开髋练习（hip opener）恢复对称，再用脊柱生物力学泰斗 Stuart McGill 的「麦吉尔核心三大项（McGill Big 3）」建立躯干刚性，深蹲立刻对称无痛，数月后无痛刷新高翻（clean）个人记录！"], "glossary": [{"term": "spinal disc", "zh": "椎间盘", "note": "脊柱椎体之间的纤维软骨缓冲结构，磨损/膨出在 MRI 上很常见但未必需要手术。"}, {"term": "Olympic lifts", "zh": "奥林匹克举重动作（抓举 snatch 与挺举 clean & jerk）", "note": "高爆发力全身复合动作，许多医生见片子就“一刀切”禁止。"}, {"term": "spine stabilization surgery", "zh": "脊柱稳定手术（如融合术或人工椎间盘置换）", "note": "应作为规范保守康复无效或出现红旗神经症状后的最终选择。"}, {"term": "movement root cause", "zh": "动作层面的根本诱因", "note": "比如深蹲重心偏移（hip shift）、双髋活动度不对称导致腰椎单侧过载。"}, {"term": "imbalances", "zh": "不对称 / 失衡", "note": "左右髋关节内旋与外旋（internal & external rotation）差距过大易引发深蹲偏移。"}, {"term": "joint mob", "zh": "关节松动术（joint mobilization 简称）", "note": "康复教练口语常用缩写 mob = mobilization。"}, {"term": "McGill Big 3", "zh": "麦吉尔核心三大项（卷腹、侧桥、鸟狗式）", "note": "脊柱生物力学权威 Dr. Stuart McGill 提出的经典低负荷脊柱稳定性训练组合。"}, {"term": "clean", "zh": "高翻 / 翻站（举重核心动作）", "note": "all-time PR clean = 个人历史最佳高翻成绩。"}], "sentences": [{"id": 1, "start": 0.0, "end": 4.98, "en": "Did you know a worn spinal disc can be swapped for an artificial one?", "zh": "你知道磨损的椎间盘可以换成人工椎间盘吗？", "note": "swapped for = 被替换成；artificial = 人工的。", "clip": "./clips/s01.m4a"}, {"id": 2, "start": 5.34, "end": 6.59, "en": "This is my patient Sean.", "zh": "这是我的患者肖恩。", "note": "病例引入。", "clip": "./clips/s02.m4a"}, {"id": 3, "start": 6.64, "end": 9.52, "en": "A few years ago he suffered a really bad back injury when lifting.", "zh": "几年前他在力量训练时遭遇了非常严重的腰背损伤。", "note": "suffer a bad back injury = 遭受严重腰背伤。", "clip": "./clips/s03.m4a"}, {"id": 4, "start": 9.64, "end": 16.52, "en": "After looking at the MRI results, doctors told him to never do the Olympic lifts again and to consider spine stabilization surgery.", "zh": "看过核磁共振（MRI）结果后，医生告诉他永远别再做举重动作，并考虑做脊柱稳定手术。", "note": "MRI results = 核磁共振影像报告。", "clip": "./clips/s04.m4a"}, {"id": 5, "start": 16.74, "end": 26.96, "en": "But even though spine surgery technology has made some amazing advancements, a large majority of people can completely avoid it given proper rehabilitation that addresses the movement root cause of injury.", "zh": "但尽管脊柱外科技术取得了惊人进步，只要接受针对受伤动作根因的恰当康复，绝大多数人其实完全可以避免手术。", "note": "核心长句精听：given proper rehabilitation = 只要有恰当康复；address the root cause = 解决根因。", "clip": "./clips/s05.m4a"}, {"id": 6, "start": 26.96, "end": 32.7, "en": "For example, I noticed he shifted to the right during his squat, and even the weight of the barbell on his back created pain.", "zh": "比如，我注意到他深蹲时身体明显向右偏移，甚至仅仅把杠铃扛在背上就会引发疼痛。", "note": "shifted to the right = 重心向右偏移（hip shift）。", "clip": "./clips/s06.m4a"}, {"id": 7, "start": 32.94, "end": 36.02, "en": "And during a back pain evaluation, you always assess the hips.", "zh": "而在做腰痛评估时，你永远都要同时检查髋关节。", "note": "临床铁律金句！", "clip": "./clips/s07.m4a"}, {"id": 8, "start": 36.38, "end": 40.18, "en": "I found he had big imbalances in both internal and external rotation.", "zh": "我发现他的髋内旋和髋外旋存在明显的左右失衡。", "note": "internal and external rotation = 内旋与外旋。", "clip": "./clips/s08.m4a"}, {"id": 9, "start": 40.44, "end": 43.68, "en": "So he did a joint mob for his left hip and a hip opener for his right.", "zh": "于是他给左髋做了关节松动，给右髋做了开髋练习。", "note": "口语缩写：joint mob = joint mobilization（关节松动）；hip opener = 开髋动作。", "clip": "./clips/s09.m4a"}, {"id": 10, "start": 43.72, "end": 48.68, "en": "And after stabilizing his spine with the McGill Big 3, his barbell squat was now even without pain.", "zh": "在用麦吉尔核心三大项（McGill Big 3）稳定住脊柱后，他的杠铃深蹲立刻变得左右对称且毫无疼痛。", "note": "必记专业名词：McGill Big 3（卷腹 Curl-up / 侧桥 Side Plank / 鸟狗式 Bird Dog）；even = 对称平稳的。", "clip": "./clips/s10.m4a"}, {"id": 11, "start": 48.96, "end": 52.58, "en": "And he hit an all-time PR clean a few months later, completely pain free.", "zh": "几个月后，他在完全无痛的状态下刷新了个人历史最佳高翻记录。", "note": "all-time PR = 历史最高个人纪录。", "clip": "./clips/s11.m4a"}], "slug": "ZDXbIILdoQw", "audioSrc": "./audio.m4a", "videoSrc": "./video.mp4", "homeUrl": "../../", "mode": "pwa"};
 if (!LESSON) {
   document.getElementById('lessonTitle').textContent = '未找到课程数据';
   throw new Error('Missing LESSON payload');
 }
 
-const APP_VERSION = 'v5';
+const APP_VERSION = 'v6';
+const VOCAB_KEY = 'rehab_vocab_book_v1';
 const STORAGE_KEY = 'rehab_listen_v1_' + (LESSON.meta?.id || 'default');
+const LESSON_SLUG = LESSON.slug || LESSON.meta?.slug || LESSON.meta?.id || 'default';
 const saved = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; } })();
 
 // Only load saved sentences if the user explicitly customized splits/timings;
@@ -380,6 +528,15 @@ const state = {
   seekReady: false,
   loadedClipSrc: '',
   offlineClipUrls: {},                   // { './clips/s01.m4a': 'blob:...', './audio.m4a': 'blob:...' }
+  scrubbing: false,
+  scrubFrac: 0,
+  pvQuiz: false,
+  pvRevealed: {},
+  vmTab: 'review',
+  vmQuiz: false,
+  vmSearch: '',
+  vmRevealed: {},
+  activeLookup: null,
 };
 
 const audioEl = document.getElementById('audioEl');
@@ -389,13 +546,152 @@ const videoToggleBtn = document.getElementById('videoToggleBtn');
 const sentList = document.getElementById('sentList');
 const playBtn = document.getElementById('playBtn');
 const playAllBtn = document.getElementById('playAllBtn');
+const progBar = document.getElementById('progBar');
 const progFill = document.getElementById('progFill');
+const progThumb = document.getElementById('progThumb');
+const timeReadout = document.getElementById('timeReadout');
 const curLabel = document.getElementById('curLabel');
 const loopStatus = document.getElementById('loopStatus');
 const starFilterBtn = document.getElementById('starFilterBtn');
+const vocabBookBtn = document.getElementById('vocabBookBtn');
 const loopCountSel = document.getElementById('loopCountSel');
 const flowLoopSel = document.getElementById('flowLoopSel');
 const gapSel = document.getElementById('gapSel');
+
+function loadVocab() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(VOCAB_KEY) || '[]');
+    return Array.isArray(arr) ? arr : [];
+  } catch { return []; }
+}
+
+function saveVocab(list) {
+  try { localStorage.setItem(VOCAB_KEY, JSON.stringify(list)); } catch {}
+}
+
+function findVocab(word) {
+  const key = String(word || '').trim().toLowerCase();
+  if (!key) return null;
+  return loadVocab().find(v => String(v.word || '').trim().toLowerCase() === key) || null;
+}
+
+function findExampleForTerm(term) {
+  const re = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+  const hit = sentences.find(s => re.test(s.en || ''));
+  return hit ? hit.en : '';
+}
+
+function upsertVocab(entry) {
+  const w = String(entry.word || '').trim();
+  if (!w) return;
+  const list = loadVocab();
+  const key = w.toLowerCase();
+  const idx = list.findIndex(v => String(v.word || '').trim().toLowerCase() === key);
+  if (idx >= 0) {
+    list[idx] = {
+      ...list[idx],
+      word: w,
+      zh: entry.zh !== undefined ? entry.zh : list[idx].zh,
+      note: entry.note !== undefined ? entry.note : list[idx].note,
+      example: entry.example || list[idx].example || '',
+      lessonSlug: entry.lessonSlug || list[idx].lessonSlug || LESSON_SLUG,
+      lessonTitle: entry.lessonTitle || list[idx].lessonTitle || LESSON.meta?.title_zh || LESSON.meta?.title || '',
+      sentIdx: entry.sentIdx ?? list[idx].sentIdx ?? 0,
+    };
+  } else {
+    list.unshift({
+      word: w,
+      zh: entry.zh || '',
+      note: entry.note || '',
+      example: entry.example || '',
+      lessonSlug: entry.lessonSlug || LESSON_SLUG,
+      lessonTitle: entry.lessonTitle || LESSON.meta?.title_zh || LESSON.meta?.title || '',
+      sentIdx: entry.sentIdx ?? 0,
+      mastered: false,
+      addedAt: Date.now(),
+    });
+  }
+  saveVocab(list);
+  refreshVocabViews();
+}
+
+function removeVocab(word) {
+  const key = String(word || '').trim().toLowerCase();
+  const list = loadVocab().filter(v => String(v.word || '').trim().toLowerCase() !== key);
+  saveVocab(list);
+  refreshVocabViews();
+}
+
+function toggleMasteredVocab(word) {
+  const key = String(word || '').trim().toLowerCase();
+  const list = loadVocab();
+  const item = list.find(v => String(v.word || '').trim().toLowerCase() === key);
+  if (item) {
+    item.mastered = !item.mastered;
+    saveVocab(list);
+    refreshVocabViews();
+  }
+}
+
+function speakWord(text) {
+  const t = String(text || '').trim();
+  if (!t) return;
+  if ('speechSynthesis' in window) {
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(t);
+      u.lang = 'en-US';
+      u.rate = 0.9;
+      window.speechSynthesis.speak(u);
+      return;
+    } catch {}
+  }
+  toast('当前浏览器暂不支持语音朗读');
+}
+
+function updateVocabCount() {
+  const list = loadVocab();
+  vocabBookBtn.textContent = `📚 生词本(${list.length})`;
+  vocabBookBtn.classList.toggle('active', list.length > 0 && document.getElementById('vocabModal').classList.contains('open'));
+}
+
+function refreshVocabViews() {
+  updateVocabCount();
+  renderPreVocab();
+  renderGlossary();
+  renderSentences();
+  if (document.getElementById('vocabModal').classList.contains('open')) {
+    renderVocabModal();
+  }
+}
+
+function currentSegmentDuration() {
+  const s = sentences[state.idx];
+  if (state.seamlessFlow) {
+    const m = media();
+    return (Number.isFinite(m.duration) && m.duration > 0)
+      ? m.duration
+      : Math.max(0.1, sentences[sentences.length - 1]?.end || 1);
+  }
+  if (!s) return 0.1;
+  if (useClipMode(s)) {
+    const clipSrc = clipSrcFor(s);
+    if (state.loadedClipSrc === clipSrc && Number.isFinite(audioEl.duration) && audioEl.duration > 0) {
+      return audioEl.duration;
+    }
+  }
+  return Math.max(0.1, s.end - s.start);
+}
+
+function setProgVisual(frac, curSec, totalSec) {
+  const f = Math.max(0, Math.min(1, Number.isFinite(frac) ? frac : 0));
+  const pct = (f * 100).toFixed(1) + '%';
+  progFill.style.width = pct;
+  progThumb.style.left = pct;
+  const tot = Math.max(0.1, Number.isFinite(totalSec) ? totalSec : currentSegmentDuration());
+  const cur = Math.max(0, Math.min(tot, Number.isFinite(curSec) ? curSec : f * tot));
+  timeReadout.textContent = `${cur.toFixed(1)}s / ${tot.toFixed(1)}s`;
+}
 
 async function loadClipFromCache(relClip) {
   if (!relClip || relClip.startsWith('data:') || relClip.startsWith('blob:')) return relClip;
@@ -579,7 +875,7 @@ function playFullSeamless(fromStart = true) {
 
   state.playing = true;
   state.seekReady = true;
-  if (fromStart) progFill.style.width = '0%';
+  if (fromStart) setProgVisual(0, 0, currentSegmentDuration());
   renderSentences();
   updateDock();
   scrollActiveIntoView();
@@ -684,7 +980,7 @@ function playSentence(i, resetLoop = true, fromGesture = false) {
 
     state.playing = true;
     state.seekReady = true;
-    progFill.style.width = '0%';
+    setProgVisual(0, 0, currentSegmentDuration());
     renderSentences();
     updateDock();
     scrollActiveIntoView();
@@ -747,7 +1043,7 @@ function playSentence(i, resetLoop = true, fromGesture = false) {
   other.muted = false;
 
   state.playing = true;
-  progFill.style.width = '0%';
+  setProgVisual(0, 0, currentSegmentDuration());
   renderSentences();
   updateDock();
   scrollActiveIntoView();
@@ -875,7 +1171,8 @@ function handleSentenceEnd(expectedToken) {
     }
     state.playing = false;
     state.seamlessFlow = false;
-    progFill.style.width = '100%';
+    const tot = currentSegmentDuration();
+    setProgVisual(1, tot, tot);
     loopStatus.textContent = '全文通听完成';
     updateDock();
     toast('整篇已无缝通听完毕！');
@@ -884,7 +1181,8 @@ function handleSentenceEnd(expectedToken) {
 
   if (state.playMode === 'pause') {
     state.playing = false;
-    progFill.style.width = '100%';
+    const tot = currentSegmentDuration();
+    setProgVisual(1, tot, tot);
     loopStatus.textContent = '本句已播完';
     updateDock();
     return;
@@ -951,17 +1249,15 @@ function syncActiveCardVisual(newIdx) {
 }
 
 function checkPlaybackProgress() {
+  if (state.scrubbing) return;
   if (!state.playing || !state.seekReady) return;
   const m = media();
   if (m.paused || m.seeking) return;
 
   if (state.seamlessFlow) {
-    const dur = (Number.isFinite(m.duration) && m.duration > 0)
-      ? m.duration
-      : Math.max(0.1, sentences[sentences.length - 1]?.end || 1);
+    const dur = currentSegmentDuration();
     const t = m.currentTime;
-    const pct = Math.max(0, Math.min(100, (t / dur) * 100));
-    progFill.style.width = pct.toFixed(1) + '%';
+    setProgVisual(t / dur, t, dur);
     // Highlight whichever sentence is currently speaking
     let match = state.idx;
     for (let j = 0; j < sentences.length; j++) {
@@ -979,15 +1275,16 @@ function checkPlaybackProgress() {
   if (!s) return;
 
   if (useClipMode(s)) {
-    const dur = (Number.isFinite(audioEl.duration) && audioEl.duration > 0) ? audioEl.duration : Math.max(0.1, s.end - s.start);
-    const pct = Math.max(0, Math.min(100, (audioEl.currentTime / dur) * 100));
-    progFill.style.width = pct.toFixed(1) + '%';
+    const dur = currentSegmentDuration();
+    const cur = audioEl.currentTime;
+    setProgVisual(cur / dur, cur, dur);
     return;
   }
 
   const t = m.currentTime;
-  const pct = Math.max(0, Math.min(100, ((t - s.start) / Math.max(0.1, s.end - s.start)) * 100));
-  progFill.style.width = pct.toFixed(1) + '%';
+  const dur = Math.max(0.1, s.end - s.start);
+  const elapsed = Math.max(0, t - s.start);
+  setProgVisual(elapsed / dur, elapsed, dur);
   if (t >= s.start - 0.25 && t >= s.end - 0.02) {
     handleSentenceEnd(state.playToken);
   }
@@ -1026,13 +1323,15 @@ function renderEnglishHtml(text) {
       }
     }
     if (matched) {
-      tokens.push(`<span class="word term" data-term="${esc(matched.gloss.term)}">${esc(matched.text)}</span>`);
+      const savedCls = findVocab(matched.gloss.term) ? ' saved-word' : '';
+      tokens.push(`<span class="word term${savedCls}" data-term="${esc(matched.gloss.term)}">${esc(matched.text)}</span>`);
       remaining = remaining.slice(matched.text.length);
       continue;
     }
     const wordMatch = remaining.match(/^[A-Za-z]+(?:['’-][A-Za-z]+)*/);
     if (wordMatch) {
-      tokens.push(`<span class="word" data-word="${esc(wordMatch[0])}">${esc(wordMatch[0])}</span>`);
+      const savedCls = findVocab(wordMatch[0]) ? ' saved-word' : '';
+      tokens.push(`<span class="word${savedCls}" data-word="${esc(wordMatch[0])}">${esc(wordMatch[0])}</span>`);
       remaining = remaining.slice(wordMatch[0].length);
       continue;
     }
@@ -1168,10 +1467,53 @@ function updateDock() {
   }
 }
 
-function openLookup(title, bodyHtml, queryWord) {
-  document.getElementById('popWord').textContent = title;
+function openLookup(info) {
+  const { word, zh = '', note = '', example = '', sentIdx = state.idx } = info;
+  const existing = findVocab(word);
+  state.activeLookup = { word, zh: existing ? existing.zh : zh, note: existing ? existing.note : note, example: example || existing?.example || '', sentIdx };
+
+  document.getElementById('popWord').textContent = word;
+  const bodyHtml = zh
+    ? `<b>${esc(zh)}</b>${note ? `<div style="margin-top:6px;color:var(--muted)">${esc(note)}</div>` : ''}`
+    : `点击下方词典查看「<b>${esc(word)}</b>」的释义，或直接记下中文笔记并收藏到生词本。`;
   document.getElementById('popBody').innerHTML = bodyHtml;
-  const q = encodeURIComponent(queryWord || title);
+
+  const noteInput = document.getElementById('popNoteInput');
+  noteInput.value = existing ? (existing.zh || '') : (zh || '');
+
+  const starBtn = document.getElementById('popStarBtn');
+  const syncStarBtn = () => {
+    const isSaved = !!findVocab(word);
+    starBtn.textContent = isSaved ? '★ 已在生词本（点击移除）' : '☆ 收藏到生词本';
+    starBtn.classList.toggle('saved', isSaved);
+  };
+  syncStarBtn();
+
+  document.getElementById('popSpeakBtn').onclick = () => speakWord(word);
+  starBtn.onclick = () => {
+    if (findVocab(word)) {
+      removeVocab(word);
+      toast(`已从生词本移除「${word}」`);
+    } else {
+      upsertVocab({
+        word,
+        zh: noteInput.value.trim() || zh,
+        note,
+        example: example || sentences[sentIdx]?.en || '',
+        sentIdx,
+      });
+      toast(`已收藏「${word}」到生词本！`);
+    }
+    syncStarBtn();
+  };
+  noteInput.onchange = () => {
+    if (findVocab(word)) {
+      upsertVocab({ word, zh: noteInput.value.trim(), note, example, sentIdx });
+      toast('已更新生词本释义');
+    }
+  };
+
+  const q = encodeURIComponent(word);
   document.getElementById('popLinks').innerHTML = `
     <a href="https://dict.eudic.net/dicts/en/${q}" target="_blank" rel="noopener">欧路词典</a>
     <a href="https://dictionary.cambridge.org/dictionary/english-chinese-simplified/${q}" target="_blank" rel="noopener">剑桥词典</a>
@@ -1187,12 +1529,14 @@ document.getElementById('popupBackdrop').addEventListener('click', e => {
 });
 
 sentList.addEventListener('click', e => {
+  const card = e.target.closest('.sent');
+  const cardIdx = card ? Number(card.dataset.idx) : state.idx;
   const termEl = e.target.closest('.word.term');
   if (termEl) {
     e.stopPropagation();
     const g = glossary.find(x => x.term.toLowerCase() === termEl.dataset.term.toLowerCase());
     if (g) {
-      openLookup(g.term, `<b>${esc(g.zh)}</b>${g.note ? `<div style="margin-top:6px;color:var(--muted)">${esc(g.note)}</div>` : ''}`, g.term);
+      openLookup({ word: g.term, zh: g.zh || '', note: g.note || '', example: sentences[cardIdx]?.en || '', sentIdx: cardIdx });
     }
     return;
   }
@@ -1200,12 +1544,11 @@ sentList.addEventListener('click', e => {
   if (wordEl) {
     e.stopPropagation();
     const w = wordEl.dataset.word;
-    openLookup(w, `点击下方词典查看「<b>${esc(w)}</b>」在运动康复语境中的释义与发音。`, w);
+    openLookup({ word: w, zh: '', note: '', example: sentences[cardIdx]?.en || '', sentIdx: cardIdx });
     return;
   }
-  const card = e.target.closest('.sent');
   if (!card) return;
-  const i = Number(card.dataset.idx);
+  const i = cardIdx;
   const actBtn = e.target.closest('[data-act]');
   if (actBtn) {
     e.stopPropagation();
@@ -1341,21 +1684,138 @@ document.getElementById('nextBtn').addEventListener('click', () => stepSentence(
 document.getElementById('replayBtn').addEventListener('click', () => playSentence(state.idx, true, true));
 playBtn.addEventListener('click', togglePlay);
 
-document.getElementById('progBar').addEventListener('click', e => {
-  const rect = e.currentTarget.getBoundingClientRect();
-  const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+function fracFromClientX(clientX) {
+  const rect = progBar.getBoundingClientRect();
+  if (!rect.width) return 0;
+  return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+}
+
+function seekAndPlayAtFraction(frac) {
+  clearGap();
+  const f = Math.max(0, Math.min(1, frac));
   const s = sentences[state.idx];
+
   if (state.seamlessFlow) {
     const m = media();
-    const dur = (Number.isFinite(m.duration) && m.duration > 0) ? m.duration : (sentences[sentences.length - 1]?.end || 1);
-    try { m.currentTime = dur * frac; } catch {}
-  } else if (useClipMode(s)) {
-    const dur = (Number.isFinite(audioEl.duration) && audioEl.duration > 0) ? audioEl.duration : (s.end - s.start);
-    try { audioEl.currentTime = dur * frac; } catch {}
-  } else {
-    try { media().currentTime = s.start + (s.end - s.start) * frac; } catch {}
+    const dur = currentSegmentDuration();
+    const target = Math.max(0, Math.min(Math.max(0, dur - 0.08), dur * f));
+    try { m.currentTime = target; } catch {}
+    setProgVisual(f, target, dur);
+    if (m.paused || !state.playing) {
+      state.playing = true;
+      state.seekReady = true;
+      applyRate(m, rateFor());
+      updateDock();
+      m.play().then(() => applyRate(m, rateFor())).catch(() => {});
+    }
+    return;
   }
+
+  if (!s) return;
+
+  if (useClipMode(s)) {
+    const clipSrc = clipSrcFor(s);
+    const dur = currentSegmentDuration();
+    const target = Math.max(0, Math.min(Math.max(0, dur - 0.08), dur * f));
+
+    if (state.loadedClipSrc === clipSrc && audioEl.readyState >= 1) {
+      try { audioEl.currentTime = target; } catch {}
+      applyRate(audioEl, rateFor());
+      audioEl.muted = false;
+      state.playing = true;
+      state.seekReady = true;
+      setProgVisual(f, target, dur);
+      updateDock();
+      audioEl.play().then(() => applyRate(audioEl, rateFor())).catch(() => {
+        state.playing = false;
+        state.seekReady = false;
+        updateDock();
+        toast('请再点一次「播放本句」启动声音');
+      });
+    } else {
+      const token = ++state.playToken;
+      if (LESSON.videoSrc) { videoEl.pause(); videoEl.muted = false; }
+      audioEl.pause();
+      audioEl.muted = false;
+      audioEl.src = clipSrc;
+      state.loadedClipSrc = clipSrc;
+      audioEl.load();
+      applyRate(audioEl, rateFor());
+      state.playing = true;
+      state.seekReady = true;
+      setProgVisual(f, target, dur);
+      updateDock();
+
+      const applySeekOnce = () => {
+        if (token !== state.playToken) return;
+        const realDur = (Number.isFinite(audioEl.duration) && audioEl.duration > 0) ? audioEl.duration : dur;
+        const realTarget = Math.max(0, Math.min(Math.max(0, realDur - 0.08), realDur * f));
+        try { audioEl.currentTime = realTarget; } catch {}
+        applyRate(audioEl, rateFor());
+        setProgVisual(f, realTarget, realDur);
+      };
+      if (audioEl.readyState >= 1) applySeekOnce();
+      else audioEl.addEventListener('loadedmetadata', applySeekOnce, { once: true });
+
+      audioEl.play().then(() => {
+        if (token !== state.playToken) { audioEl.pause(); return; }
+        applyRate(audioEl, rateFor());
+      }).catch(() => {
+        if (token !== state.playToken) return;
+        state.playing = false;
+        state.seekReady = false;
+        updateDock();
+        toast('请再点一次「播放本句」启动声音');
+      });
+    }
+    return;
+  }
+
+  // Video / customTiming fallback
+  const m = media();
+  const dur = Math.max(0.1, s.end - s.start);
+  const rel = Math.max(0, Math.min(Math.max(0, dur - 0.08), dur * f));
+  const target = s.start + rel;
+  try { m.currentTime = target; } catch {}
+  setProgVisual(f, rel, dur);
+  if (m.paused || !state.playing) {
+    state.playing = true;
+    state.seekReady = true;
+    applyRate(m, rateFor());
+    updateDock();
+    m.play().then(() => applyRate(m, rateFor())).catch(() => {});
+  }
+}
+
+progBar.addEventListener('pointerdown', e => {
+  e.preventDefault();
+  try { progBar.setPointerCapture(e.pointerId); } catch {}
+  state.scrubbing = true;
+  progBar.classList.add('scrubbing');
+  const f = fracFromClientX(e.clientX);
+  state.scrubFrac = f;
+  const dur = currentSegmentDuration();
+  setProgVisual(f, dur * f, dur);
 });
+
+progBar.addEventListener('pointermove', e => {
+  if (!state.scrubbing) return;
+  const f = fracFromClientX(e.clientX);
+  state.scrubFrac = f;
+  const dur = currentSegmentDuration();
+  setProgVisual(f, dur * f, dur);
+});
+
+function finishScrub(e) {
+  if (!state.scrubbing) return;
+  state.scrubbing = false;
+  progBar.classList.remove('scrubbing');
+  try { progBar.releasePointerCapture(e.pointerId); } catch {}
+  const f = Number.isFinite(e.clientX) ? fracFromClientX(e.clientX) : state.scrubFrac;
+  seekAndPlayAtFraction(f);
+}
+progBar.addEventListener('pointerup', finishScrub);
+progBar.addEventListener('pointercancel', finishScrub);
 
 // Keyboard shortcuts for desktop users
 document.addEventListener('keydown', e => {
@@ -1373,17 +1833,242 @@ document.addEventListener('keydown', e => {
   }
 });
 
+// Pre-listening vocabulary preview & bottom glossary
+function renderPreVocab() {
+  const box = document.getElementById('preVocabBox');
+  const grid = document.getElementById('preVocabGrid');
+  if (!glossary.length) { box.style.display = 'none'; return; }
+  box.style.display = '';
+  document.getElementById('preVocabTitle').textContent = `📖 听前生词预习（${glossary.length} 个重点词）`;
+  document.getElementById('pvQuizBtn').textContent = state.pvQuiz ? '👁 显示全部中文' : '🙈 遮中文自测';
+  grid.innerHTML = glossary.map((g, idx) => {
+    const isSaved = !!findVocab(g.term);
+    const masked = state.pvQuiz && !state.pvRevealed[idx];
+    return `
+      <div class="pv-card" data-pv-idx="${idx}">
+        <div class="pv-head">
+          <span class="pv-word">${esc(g.term)}</span>
+          <div class="pv-acts">
+            <button type="button" class="pv-btn" data-pv-act="speak" title="朗读发音">🔊</button>
+            <button type="button" class="pv-btn ${isSaved ? 'starred' : ''}" data-pv-act="star">${isSaved ? '★ 已收' : '☆ 记入生词本'}</button>
+          </div>
+        </div>
+        <div class="pv-zh ${masked ? 'masked' : ''}" data-pv-act="reveal">${esc(g.zh)}</div>
+        ${g.note && !masked ? `<div class="pv-note">${esc(g.note)}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+document.getElementById('pvQuizBtn').addEventListener('click', e => {
+  e.preventDefault(); e.stopPropagation();
+  state.pvQuiz = !state.pvQuiz;
+  state.pvRevealed = {};
+  document.getElementById('preVocabBox').open = true;
+  renderPreVocab();
+});
+
+document.getElementById('preVocabGrid').addEventListener('click', e => {
+  const card = e.target.closest('.pv-card');
+  if (!card) return;
+  const idx = Number(card.dataset.pvIdx);
+  const g = glossary[idx];
+  if (!g) return;
+  const actEl = e.target.closest('[data-pv-act]');
+  if (!actEl) return;
+  const act = actEl.dataset.pvAct;
+  if (act === 'speak') { speakWord(g.term); return; }
+  if (act === 'reveal' && state.pvQuiz) {
+    state.pvRevealed[idx] = !state.pvRevealed[idx];
+    renderPreVocab();
+    return;
+  }
+  if (act === 'star') {
+    if (findVocab(g.term)) {
+      removeVocab(g.term);
+      toast(`已从生词本移除「${g.term}」`);
+    } else {
+      upsertVocab({
+        word: g.term,
+        zh: g.zh || '',
+        note: g.note || '',
+        example: findExampleForTerm(g.term),
+      });
+      toast(`已收藏「${g.term}」到生词本！`);
+    }
+  }
+});
+
+function renderGlossary() {
+  const grid = document.getElementById('glossaryGrid');
+  if (!grid || !glossary.length) return;
+  grid.innerHTML = glossary.map((g, idx) => {
+    const isSaved = !!findVocab(g.term);
+    return `
+      <div class="gloss-item" data-g-idx="${idx}">
+        <div class="gloss-head">
+          <span class="gloss-en">${esc(g.term)}</span>
+          <div class="pv-acts">
+            <button type="button" class="pv-btn" data-g-act="speak" title="朗读">🔊</button>
+            <button type="button" class="pv-btn ${isSaved ? 'starred' : ''}" data-g-act="star">${isSaved ? '★ 已收' : '☆ 生词'}</button>
+          </div>
+        </div>
+        <div class="gloss-zh">${esc(g.zh)}</div>
+        ${g.note ? `<div class="gloss-note">${esc(g.note)}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+document.getElementById('glossaryGrid').addEventListener('click', e => {
+  const item = e.target.closest('.gloss-item');
+  if (!item) return;
+  const g = glossary[Number(item.dataset.gIdx)];
+  if (!g) return;
+  const btn = e.target.closest('[data-g-act]');
+  if (!btn) return;
+  if (btn.dataset.gAct === 'speak') { speakWord(g.term); return; }
+  if (btn.dataset.gAct === 'star') {
+    if (findVocab(g.term)) {
+      removeVocab(g.term);
+      toast(`已从生词本移除「${g.term}」`);
+    } else {
+      upsertVocab({ word: g.term, zh: g.zh || '', note: g.note || '', example: findExampleForTerm(g.term) });
+      toast(`已收藏「${g.term}」到生词本！`);
+    }
+  }
+});
+
+// Global Vocabulary Book modal
+function renderVocabModal() {
+  const all = loadVocab();
+  const q = state.vmSearch.trim().toLowerCase();
+  const filtered = all.filter(v => {
+    if (state.vmTab === 'review' && v.mastered) return false;
+    if (state.vmTab === 'mastered' && !v.mastered) return false;
+    if (state.vmTab === 'lesson' && v.lessonSlug !== LESSON_SLUG) return false;
+    if (q) {
+      const hay = `${v.word} ${v.zh || ''} ${v.note || ''} ${v.example || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById('vmTitle').textContent = `📚 我的生词本（共 ${all.length} 词）`;
+  document.getElementById('vmQuizBtn').textContent = state.vmQuiz ? '👁 显示中文' : '🙈 遮中文自测';
+  document.querySelectorAll('#vmTabs [data-vtab]').forEach(b => {
+    b.classList.toggle('accent', b.dataset.vtab === state.vmTab);
+  });
+
+  const listEl = document.getElementById('vmList');
+  if (!filtered.length) {
+    listEl.innerHTML = `<div class="vm-empty">${all.length === 0 ? '生词本还是空的～在「听前生词预习」或句子里点任意英文词就能一键收藏！' : '当前筛选下没有匹配的生词。'}</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.map(v => {
+    const key = String(v.word || '').toLowerCase();
+    const masked = state.vmQuiz && !state.vmRevealed[key];
+    const meaningText = [v.zh, v.note].filter(Boolean).join(' · ') || '（暂无中文笔记，可点下方「✏️ 备注」补充）';
+    return `
+      <div class="vm-item ${v.mastered ? 'mastered' : ''}" data-vword="${esc(v.word)}">
+        <div class="vm-top">
+          <span class="vm-word">${esc(v.word)}</span>
+          ${v.lessonTitle ? `<span class="vm-src">${esc(v.lessonTitle)}</span>` : ''}
+        </div>
+        <div class="vm-zh ${masked ? 'masked' : ''}" data-vm-act="reveal">${esc(meaningText)}</div>
+        ${v.example ? `<div class="vm-ex">“${esc(v.example)}”</div>` : ''}
+        <div class="vm-acts">
+          <button type="button" class="tiny-btn" data-vm-act="speak">🔊 朗读</button>
+          <button type="button" class="tiny-btn" data-vm-act="edit">✏️ 备注</button>
+          <button type="button" class="tiny-btn accent" data-vm-act="master">${v.mastered ? '↩ 重新复习' : '✓ 标为已掌握'}</button>
+          <button type="button" class="tiny-btn" data-vm-act="del">🗑 删除</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+vocabBookBtn.addEventListener('click', () => {
+  document.getElementById('vocabModal').classList.add('open');
+  updateVocabCount();
+  renderVocabModal();
+});
+
+document.getElementById('vmCloseBtn').addEventListener('click', () => {
+  document.getElementById('vocabModal').classList.remove('open');
+  updateVocabCount();
+});
+document.getElementById('vocabModal').addEventListener('click', e => {
+  if (e.target.id === 'vocabModal') {
+    e.currentTarget.classList.remove('open');
+    updateVocabCount();
+  }
+});
+
+document.getElementById('vmTabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-vtab]');
+  if (!b) return;
+  state.vmTab = b.dataset.vtab;
+  renderVocabModal();
+});
+
+document.getElementById('vmQuizBtn').addEventListener('click', () => {
+  state.vmQuiz = !state.vmQuiz;
+  state.vmRevealed = {};
+  renderVocabModal();
+});
+
+document.getElementById('vmSearch').addEventListener('input', e => {
+  state.vmSearch = e.target.value;
+  renderVocabModal();
+});
+
+document.getElementById('vmList').addEventListener('click', e => {
+  const item = e.target.closest('.vm-item');
+  if (!item) return;
+  const word = item.dataset.vword;
+  const actEl = e.target.closest('[data-vm-act]');
+  if (!actEl) return;
+  const act = actEl.dataset.vmAct;
+  if (act === 'speak') { speakWord(word); return; }
+  if (act === 'reveal' && state.vmQuiz) {
+    const k = word.toLowerCase();
+    state.vmRevealed[k] = !state.vmRevealed[k];
+    renderVocabModal();
+    return;
+  }
+  if (act === 'master') { toggleMasteredVocab(word); return; }
+  if (act === 'del') { removeVocab(word); toast(`已移除「${word}」`); return; }
+  if (act === 'edit') {
+    const cur = findVocab(word);
+    const val = prompt(`编辑「${word}」的中文释义 / 笔记：`, cur?.zh || '');
+    if (val !== null) {
+      upsertVocab({ word, zh: val.trim() });
+      toast('已保存释义');
+    }
+  }
+});
+
+document.getElementById('vmCopyMdBtn').addEventListener('click', () => {
+  const all = loadVocab();
+  if (!all.length) { toast('生词本还是空的'); return; }
+  const md = [
+    '# 运动康复英语生词本',
+    '',
+    '| 英文 | 中文释义 / 笔记 | 原句例句 | 状态 |',
+    '| --- | --- | --- | --- |',
+    ...all.map(v => `| ${v.word} | ${[v.zh, v.note].filter(Boolean).join('；') || '-'} | ${v.example || '-'} | ${v.mastered ? '已掌握' : '待复习'} |`),
+  ].join('\n');
+  navigator.clipboard?.writeText(md).then(() => toast('已复制生词本 Markdown，可直接粘贴到 Obsidian！'))
+    .catch(() => toast('复制失败，请手动选中复制'));
+});
+
 // Populate rehab knowledge & glossary panel
 if (takeaways.length || glossary.length) {
   document.getElementById('knowledgeBox').style.display = '';
   document.getElementById('takeawayList').innerHTML = takeaways.map(t => `<li>${esc(t)}</li>`).join('');
-  document.getElementById('glossaryGrid').innerHTML = glossary.map(g => `
-    <div class="gloss-item">
-      <div class="gloss-en">${esc(g.term)}</div>
-      <div class="gloss-zh">${esc(g.zh)}</div>
-      ${g.note ? `<div class="gloss-note">${esc(g.note)}</div>` : ''}
-    </div>
-  `).join('');
+  renderGlossary();
   document.getElementById('copyMdBtn').addEventListener('click', e => {
     e.preventDefault(); e.stopPropagation();
     const md = [
@@ -1407,8 +2092,11 @@ if (takeaways.length || glossary.length) {
   });
 }
 
+renderPreVocab();
+updateVocabCount();
 renderSentences();
 updateDock();
+setProgVisual(0, 0, currentSegmentDuration());
 </script>
 </body>
 </html>

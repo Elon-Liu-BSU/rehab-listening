@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rehab-listen-pwa-v5';
+const CACHE_NAME = 'rehab-listen-pwa-v6';
 const CORE_URLS = [
   './',
   './index.html',
